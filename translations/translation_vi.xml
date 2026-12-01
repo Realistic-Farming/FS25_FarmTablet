@@ -2983,6 +2983,7 @@
         <text name="ft_soiltgt_local" text="Tại đây, ô %s m: N %s, P %s, K %s" />
         <text name="ft_soiltgt_local_none" text="Tại đây: không có số đo đất" />
         <text name="ft_soiltgt_r_unsupported_crop" text="TỰ ĐỘNG tạm dừng: không có cây đang phát triển" />
+        <text name="ft_soiltgt_r_bare_ground" text="TỰ ĐỘNG tạm dừng: đất chưa gieo trồng" />
         <text name="ft_soiltgt_r_unavailable" text="TỰ ĐỘNG tạm dừng: mục tiêu không khả dụng" />
         <text name="ft_soiltgt_r_mixed_crop" text="TỰ ĐỘNG tạm dừng: ranh giới cây trồng" />
         <text name="ft_soiltgt_r_mixed_field" text="TỰ ĐỘNG tạm dừng: ranh giới ruộng" />

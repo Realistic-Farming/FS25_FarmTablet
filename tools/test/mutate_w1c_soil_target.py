@@ -131,6 +131,12 @@ MUTATIONS = [
     ("M28-pause-unflagged-note", APP,
      one("        add(_tgtText(TGT_PAUSE.note.key, TGT_PAUSE.note.fallback), FT.C.TEXT_DIM)\n", ""),
      "the pause loses its manual hint (Q1)"),
+    ("M29-bare-ground-unworded", APP,
+     one('    BARE_GROUND                 = { key = "ft_soiltgt_r_bare_ground",      fallback = "AUTO paused: unplanted ground" },\n', ""),
+     "a machine paused on unsown ground (Soil #1184) is not drawn (R1, R6)"),
+    ("M30-bare-ground-wrong-words", APP,
+     one('key = "ft_soiltgt_r_bare_ground",      fallback', 'key = "ft_soiltgt_r_unavailable",      fallback'),
+     "unsown ground drawn as 'target unavailable', the words #1182 replaced (R1, R2, R6)"),
 ]
 
 def sha(path):

@@ -2983,6 +2983,7 @@
         <text name="ft_soiltgt_local" text="Aqui, células de %s m: N %s, P %s, K %s" />
         <text name="ft_soiltgt_local_none" text="Aqui: sem leitura do solo" />
         <text name="ft_soiltgt_r_unsupported_crop" text="AUTO em pausa: sem cultura em crescimento" />
+        <text name="ft_soiltgt_r_bare_ground" text="AUTO em pausa: terreno sem sementeira" />
         <text name="ft_soiltgt_r_unavailable" text="AUTO em pausa: alvo indisponível" />
         <text name="ft_soiltgt_r_mixed_crop" text="AUTO em pausa: limite de cultura" />
         <text name="ft_soiltgt_r_mixed_field" text="AUTO em pausa: limite de campo" />

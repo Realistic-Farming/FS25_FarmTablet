@@ -2983,6 +2983,7 @@
         <text name="ft_soiltgt_local" text="Тут, комірки %s м: N %s, P %s, K %s" />
         <text name="ft_soiltgt_local_none" text="Тут: немає даних ґрунту" />
         <text name="ft_soiltgt_r_unsupported_crop" text="АВТО на паузі: немає культури, що росте" />
+        <text name="ft_soiltgt_r_bare_ground" text="АВТО на паузі: незасіяна земля" />
         <text name="ft_soiltgt_r_unavailable" text="АВТО на паузі: ціль недоступна" />
         <text name="ft_soiltgt_r_mixed_crop" text="АВТО на паузі: межа культур" />
         <text name="ft_soiltgt_r_mixed_field" text="АВТО на паузі: межа поля" />

@@ -2971,6 +2971,7 @@
         <text name="ft_soiltgt_local" text="Here, %s m cells: N %s, P %s, K %s" />
         <text name="ft_soiltgt_local_none" text="Here: no soil reading" />
         <text name="ft_soiltgt_r_unsupported_crop" text="AUTO paused: no growing crop" />
+        <text name="ft_soiltgt_r_bare_ground" text="AUTO paused: unplanted ground" />
         <text name="ft_soiltgt_r_unavailable" text="AUTO paused: target unavailable" />
         <text name="ft_soiltgt_r_mixed_crop" text="AUTO paused: crop boundary" />
         <text name="ft_soiltgt_r_mixed_field" text="AUTO paused: field boundary" />

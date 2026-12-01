@@ -2983,6 +2983,7 @@
         <text name="ft_soiltgt_local" text="Aquí, celdas de %s m: N %s, P %s, K %s" />
         <text name="ft_soiltgt_local_none" text="Aquí: sin lectura del suelo" />
         <text name="ft_soiltgt_r_unsupported_crop" text="AUTO en pausa: sin cultivo en crecimiento" />
+        <text name="ft_soiltgt_r_bare_ground" text="AUTO en pausa: terreno sin sembrar" />
         <text name="ft_soiltgt_r_unavailable" text="AUTO en pausa: objetivo no disponible" />
         <text name="ft_soiltgt_r_mixed_crop" text="AUTO en pausa: límite de cultivo" />
         <text name="ft_soiltgt_r_mixed_field" text="AUTO en pausa: límite de campo" />

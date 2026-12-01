@@ -2983,6 +2983,7 @@
         <text name="ft_soiltgt_local" text="Tässä, %s m solut: N %s, P %s, K %s" />
         <text name="ft_soiltgt_local_none" text="Tässä: ei maaperälukemaa" />
         <text name="ft_soiltgt_r_unsupported_crop" text="AUTO tauolla: ei kasvavaa viljelykasvia" />
+        <text name="ft_soiltgt_r_bare_ground" text="AUTO tauolla: kylvämätön maa" />
         <text name="ft_soiltgt_r_unavailable" text="AUTO tauolla: tavoite ei saatavilla" />
         <text name="ft_soiltgt_r_mixed_crop" text="AUTO tauolla: kasvien raja" />
         <text name="ft_soiltgt_r_mixed_field" text="AUTO tauolla: pellon raja" />

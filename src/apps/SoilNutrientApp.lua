@@ -482,6 +482,7 @@ local TGT_NOTE = {
 local TGT_REASON = {
     UNSUPPORTED_CROP            = { key = "ft_soiltgt_r_unsupported_crop", fallback = "AUTO paused: no growing crop" },
     UNKNOWN_GROUND              = { key = "ft_soiltgt_r_unavailable",      fallback = "AUTO paused: target unavailable" },
+    BARE_GROUND                 = { key = "ft_soiltgt_r_bare_ground",      fallback = "AUTO paused: unplanted ground" },
     OUTSIDE_MAP                 = { key = "ft_soiltgt_r_unavailable",      fallback = "AUTO paused: target unavailable" },
     MIXED_CROP                  = { key = "ft_soiltgt_r_mixed_crop",       fallback = "AUTO paused: crop boundary" },
     MIXED_FIELD                 = { key = "ft_soiltgt_r_mixed_field",      fallback = "AUTO paused: field boundary" },

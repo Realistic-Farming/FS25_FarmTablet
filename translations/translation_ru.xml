@@ -3025,6 +3025,7 @@
         <text name="ft_soiltgt_local" text="Здесь, ячейки %s м: N %s, P %s, K %s" />
         <text name="ft_soiltgt_local_none" text="Здесь: нет данных почвы" />
         <text name="ft_soiltgt_r_unsupported_crop" text="АВТО на паузе: нет растущей культуры" />
+        <text name="ft_soiltgt_r_bare_ground" text="АВТО на паузе: незасеянная земля" />
         <text name="ft_soiltgt_r_unavailable" text="АВТО на паузе: цель недоступна" />
         <text name="ft_soiltgt_r_mixed_crop" text="АВТО на паузе: граница культур" />
         <text name="ft_soiltgt_r_mixed_field" text="АВТО на паузе: граница поля" />

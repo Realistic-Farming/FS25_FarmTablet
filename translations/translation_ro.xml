@@ -2983,6 +2983,7 @@
         <text name="ft_soiltgt_local" text="Aici, celule de %s m: N %s, P %s, K %s" />
         <text name="ft_soiltgt_local_none" text="Aici: nicio citire a solului" />
         <text name="ft_soiltgt_r_unsupported_crop" text="AUTO în pauză: nicio cultură în creștere" />
+        <text name="ft_soiltgt_r_bare_ground" text="AUTO în pauză: teren neînsămânțat" />
         <text name="ft_soiltgt_r_unavailable" text="AUTO în pauză: țintă indisponibilă" />
         <text name="ft_soiltgt_r_mixed_crop" text="AUTO în pauză: limită de cultură" />
         <text name="ft_soiltgt_r_mixed_field" text="AUTO în pauză: limită de câmp" />
