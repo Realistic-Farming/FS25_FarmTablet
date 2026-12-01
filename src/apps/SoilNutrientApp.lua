@@ -305,7 +305,54 @@ local function _phBar(mode, ph, lastKnown, phOpt)
     return text, 0, FT.C.MUTED
 end
 
---- Build TREATMENT rows mirroring SoilTreatmentDialog:_populateData.
+--- True when a legume crop stands on the field. Legumes get their
+--- nitrogen from the air, so a standing legume needs no N advice.
+---  - The crop is a legume in Soil Fertilizer's CROP_ROTATION.LEGUMES. FS25 names the
+---    pea fruit PEA and the list says "peas", so the name also goes through Soil
+---    Fertilizer's SF73_CROP_ALIASES (pea -> peas).
+---  - The crop stands: getFieldInfo gives a live growthState, and it is a growing or
+---    ready state, not a dead, cut or later state. getFieldInfo falls back to the
+---    last harvested crop on a bare field, and the next crop on that field can need N.
+--- The crop name is info.lastCrop: getFieldInfo puts the live fruit name there, and the
+--- growthState belongs to that fruit.
+--- With no SoilConstants, no growthState or no fruit type data this is false: the N
+--- advice stays as before.
+local function _isStandingLegume(info, SC)
+    local legumes = SC and SC.CROP_ROTATION and SC.CROP_ROTATION.LEGUMES
+    if type(legumes) ~= "table" then return false end
+    local name = info.lastCrop
+    if type(name) ~= "string" or name == "" then return false end
+    local key = string.lower(name)
+    local isLegume = legumes[key] == true
+    if not isLegume then
+        local aliases = SC.SF73_CROP_ALIASES
+        local alias = type(aliases) == "table" and aliases[key] or nil
+        isLegume = alias ~= nil and legumes[alias] == true
+    end
+    if not isLegume then return false end
+    local gs = tonumber(info.growthState)
+    if gs == nil or gs < 1 then return false end
+    local desc = nil
+    if g_fruitTypeManager ~= nil and type(g_fruitTypeManager.getFruitTypeByName) == "function" then
+        local ok, d = pcall(g_fruitTypeManager.getFruitTypeByName, g_fruitTypeManager, name)
+        if ok then desc = d end
+    end
+    if type(desc) ~= "table" then return false end
+    -- The game's growth map counts states 1 to maxHarvestingGrowthState as a crop on the
+    -- field (growing or ready). The dead and cut states come after them. Some map foliage
+    -- also has a state after "harvested" that is not a cut state, for example a
+    -- "tireTracks" state that a wheel leaves on the stubble. An upper limit excludes it;
+    -- a list of cut states does not. A forage crop can be ready for forage only.
+    local last = math.max(tonumber(desc.maxHarvestingGrowthState) or 0,
+                          tonumber(desc.maxForageGrowthState) or 0)
+    if last > 0 then return gs <= last end
+    if type(desc.cutStates) == "table" and desc.cutStates[gs] then return false end
+    if desc.cutState == gs or desc.witheredState == gs then return false end
+    return true
+end
+
+--- Build TREATMENT rows mirroring SoilTreatmentDialog:_populateData, with one
+--- difference: a standing legume gets no N row.
 --- Disease uses discovery-gated shownDiseasePressure (nil = Unscouted).
 --- When SoilConstants is invisible from FT, still emit action text (no rates).
 local function _buildTreatments(info, SC, settings)
@@ -349,9 +396,12 @@ local function _buildTreatments(info, SC, settings)
     end
 
     -- Match the bars above: treat against crop target (fallback = fair threshold).
+    -- A legume gets no N advice (it fixes its own nitrogen).
     local nVal = info.nitrogen and info.nitrogen.value or 0
     local nNeed = targetN or (nT.fair or 50)
-    if nVal < nNeed * 0.60 then
+    if _isStandingLegume(info, SC) then
+        -- no N row
+    elseif nVal < nNeed * 0.60 then
         add(FT.l10nAuto("N"), _nutrientActionText(SC, nVal, nNeed, rrMult, fieldArea,
             { { "UREA", "N" }, { "UAN32", "N" } }, FT.l10n("ft_soilnut_tr_urea", "Apply UREA or UAN32")), FT.C.NEGATIVE)
     elseif nVal < nNeed then
