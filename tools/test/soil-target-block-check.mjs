@@ -38,7 +38,8 @@ import { execFileSync } from "node:child_process";
 import { makeTablet, workingTree, localeTexts, ROOT } from "./tablet-harness.mjs";
 
 const APP = "soil_fertilizer";
-// The host's English (SoilFertilizer translations/translation_en.xml at ebe20f77), for the rows that name it.
+// The host's English (SoilFertilizer translations/translation_en.xml at ebe20f77; BARE_GROUND from
+// SoilFertilizer #1184), for the rows that name it.
 const HOST = {
   UNSUPPORTED_CROP: "AUTO paused: no growing crop", UNKNOWN_GROUND: "AUTO paused: target unavailable",
   BARE_GROUND: "AUTO paused: unplanted ground",
