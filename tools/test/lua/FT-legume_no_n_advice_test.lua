@@ -8,19 +8,22 @@
 -- got advice to buy N that they do not need.
 --
 -- THE FIX. Skip the N advice when a legume stands on the field: Soil Fertilizer's
--- CROP_ROTATION.LEGUMES has the crop, and getFieldInfo gives a live growthState that
--- is not a cut or withered state. FS25 names the pea fruit PEA; the legume list says
--- "peas", so the crop name goes through Soil Fertilizer's SF73_CROP_ALIASES too. A
--- bare or harvested field keeps the N advice: getFieldInfo then names the last
--- harvested crop, and the next crop can need N.
+-- CROP_ROTATION.LEGUMES has the crop, and getFieldInfo gives a live growthState from
+-- 1 to the last harvest-ready or forage-ready state (for a fruit type with no ready
+-- state: not cut and not withered). Before Soil Fertilizer #1190 the legume list had
+-- "peas" but not the FS25 name "pea", so the crop name goes through SF73_CROP_ALIASES
+-- too. A bare or harvested field keeps the N advice: on bare ground getFieldInfo gives
+-- no growthState, and on stubble it gives the cut state, which is past the last ready
+-- state. The next crop can need N.
 --
 -- The drawer is reached the way FarmTabletUI:draw reaches it: through
 -- FarmTabletUI._appDrawers[FT.APP.SOIL_FERT]. The tablet UI is a recorder over the
--- real FarmTabletUI; every text the drawer draws is recorded. The Soil Fertilizer
--- side is a stand-in of its getFieldInfo answer and of the two SoilConstants tables
--- the fix reads (copied from FS25_SoilFertilizer/src/config/Constants.lua:421 and
--- :566). The crop targets below are fixture values in the shape of Soil Fertilizer's
--- CROP_NUTRIENT_TARGETS (Constants.lua:830, :834).
+-- real FarmTabletUI; every text the drawer draws through r:appText is recorded. The
+-- Soil Fertilizer side is a stand-in of its getFieldInfo answer and of the two
+-- SoilConstants tables the fix reads (copied from
+-- FS25_SoilFertilizer/src/config/Constants.lua at b21ff028, before its #1190 added
+-- pea to LEGUMES: :421 and :566). The crop targets below are fixture values in the
+-- shape of Soil Fertilizer's CROP_NUTRIENT_TARGETS (same commit, :830, :834).
 
 local function group(name, fn)
     local ok, err = pcall(fn)
@@ -37,7 +40,8 @@ local SC = {
 -- isHarvestReady states set min/maxHarvestingGrowthState, cutStates is a set of cut
 -- states, witheredState is one state. getFruitTypeByName upper-cases the name and
 -- returns nil for a name that is not a fruit type (FruitTypeManager.md:689-695), so the
--- stub knows only real FS25 fruit names. The legume states are fixture values in the
+-- stub knows only the names listed here (base-game fruits, and CLOVER as a map-mod
+-- fruit). The legume states are fixture values in the
 -- shape of map foliage that has a state after "harvested": 1-5 growing, 6-7 ready
 -- (min 6, max 7), 8 dead, 9 harvested (isCut), 10 tireTracks (not a cut state). The
 -- base-game soybean has no state 10; some map foliage has one.

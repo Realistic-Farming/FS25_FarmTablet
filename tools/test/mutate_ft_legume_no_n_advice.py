@@ -3,11 +3,11 @@
 # tools/test/lua/FT-legume_no_n_advice_test.lua through run-tests.mjs (a few seconds).
 #
 # Each mutant is a plausible wrong version of the change. Each must send the bar RED on a
-# named row:
+# named row or a named group crash:
 #
 #   L1-no-skip           the N row is never skipped                  the bug comes back
 #   L2-every-crop        every crop counts as a legume               wheat loses its N advice
-#   L3-no-alias          the SF73_CROP_ALIASES lookup dropped        PEA and GREENBEAN get N advice
+#   L3-no-alias          the SF73_CROP_ALIASES lookup dropped        PEA gets N advice
 #   L4-no-lower          the name is not lower-cased                 SOYBEAN is not found
 #   L5-no-name-guard     no guard on a nil crop name                 an empty field breaks the drawer
 #   L6-nil-sc-legume     no SoilConstants counts as a legume         advice lost with SF hidden
@@ -22,7 +22,7 @@
 #   G6-fallback-no-cut   no cut check when no ready state is known   cut state counts as standing
 #   G7-fallback-no-wither no withered check in the fallback          withered state counts as standing
 #   G8-no-pcall          the fruit type lookup not guarded           a raising lookup breaks the drawer
-#   G9-no-desc-means-standing no fruit type data counts as standing  harvested field loses N advice
+#   G9-no-desc-guard      no guard on missing fruit type data       the drawer raises
 #   G10-min-ready        minHarvestingGrowthState as the limit       the last ready state gets N advice
 #
 # NOT RUN, and why:
@@ -54,11 +54,11 @@ MUTATIONS = [
     ("L2-every-crop", APP, one("    if not isLegume then return false end\n", ""),
      "every crop counts as a legume (L1, L3, O6)"),
     ("L3-no-alias", APP, one("        isLegume = alias ~= nil and legumes[alias] == true\n", ""),
-     "PEA and GREENBEAN are not found (L6, L7)"),
+     "PEA is not found (L6)"),
     ("L4-no-lower", APP, one("    local key = string.lower(name)\n", "    local key = name\n"),
      "upper-case FS25 names are not found (L4-L8)"),
     ("L5-no-name-guard", APP, one("    if type(name) ~= \"string\" or name == \"\" then return false end\n", ""),
-     "an empty field (no crop name) breaks the drawer (O3)"),
+     "an empty field (no crop name) breaks the drawer (group O crashes at O3)"),
     ("L6-nil-sc-legume", APP, one("    if type(legumes) ~= \"table\" then return false end\n",
                                   "    if type(legumes) ~= \"table\" then return true end\n"),
      "with SF hidden, the N advice is lost (O5)"),
@@ -70,7 +70,7 @@ MUTATIONS = [
     ("L9-alias-name-lookup", APP, one("        isLegume = alias ~= nil and legumes[alias] == true\n",
                                       "        isLegume = alias ~= nil and legumes[alias] == true\n"
                                       "        if isLegume then name = alias end\n"),
-     "the fruit type is looked up as \"peas\", which is not a fruit (L6, L7)"),
+     "the fruit type is looked up as \"peas\", which is not a fruit (L6)"),
     ("G10-min-ready", APP, one("    local last = math.max(tonumber(desc.maxHarvestingGrowthState) or 0,\n",
                                "    local last = math.max(tonumber(desc.minHarvestingGrowthState) or 0,\n"),
      "the first ready state is the limit, so a crop at its last ready state gets N advice (B7)"),
@@ -92,15 +92,15 @@ MUTATIONS = [
     ("G6-fallback-no-cut", APP, one("    if type(desc.cutStates) == \"table\" and desc.cutStates[gs] then return false end\n"
                                     "    if desc.cutState == gs or desc.witheredState == gs then return false end\n",
                                     "    if desc.witheredState == gs then return false end\n"),
-     "with no ready state known, the cut state counts as standing (F2, F4)"),
+     "with no ready state known, the cut state counts as standing (F4)"),
     ("G7-fallback-no-wither", APP, one("    if desc.cutState == gs or desc.witheredState == gs then return false end\n",
                                        "    if desc.cutState == gs then return false end\n"),
      "with no ready state known, the withered state counts as standing (F5)"),
     ("G8-no-pcall", APP, one("        local ok, d = pcall(g_fruitTypeManager.getFruitTypeByName, g_fruitTypeManager, name)\n",
                              "        local ok, d = true, g_fruitTypeManager:getFruitTypeByName(name)\n"),
      "a raising fruit type lookup breaks the drawer (S1, S2)"),
-    ("G9-no-desc-means-standing", APP, one("    if type(desc) ~= \"table\" then return false end\n", ""),
-     "with no fruit type data, a legume counts as standing (B5, S2, S5)"),
+    ("G9-no-desc-guard", APP, one("    if type(desc) ~= \"table\" then return false end\n", ""),
+     "with no fruit type data, the drawer raises (S1, S2; groups B and S crash)"),
 ]
 
 

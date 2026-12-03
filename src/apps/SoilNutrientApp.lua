@@ -307,12 +307,13 @@ end
 
 --- True when a legume crop stands on the field. Legumes get their
 --- nitrogen from the air, so a standing legume needs no N advice.
----  - The crop is a legume in Soil Fertilizer's CROP_ROTATION.LEGUMES. FS25 names the
----    pea fruit PEA and the list says "peas", so the name also goes through Soil
----    Fertilizer's SF73_CROP_ALIASES (pea -> peas).
+---  - The crop is a legume in Soil Fertilizer's CROP_ROTATION.LEGUMES. The name also
+---    goes through SF73_CROP_ALIASES (pea -> peas), for a Soil Fertilizer older than
+---    its #1190, whose list has "peas" but not the FS25 fruit name "pea".
 ---  - The crop stands: getFieldInfo gives a live growthState, and it is a growing or
----    ready state, not a dead, cut or later state. getFieldInfo falls back to the
----    last harvested crop on a bare field, and the next crop on that field can need N.
+---    ready state, not a dead, cut or later state. With no live fruit, getFieldInfo
+---    falls back to the just-sown crop, else the last harvested crop, and gives no
+---    growthState. The next crop on a harvested field can need N.
 --- The crop name is info.lastCrop: getFieldInfo puts the live fruit name there, and the
 --- growthState belongs to that fruit.
 --- With no SoilConstants, no growthState or no fruit type data this is false: the N
@@ -351,8 +352,9 @@ local function _isStandingLegume(info, SC)
     return true
 end
 
---- Build TREATMENT rows mirroring SoilTreatmentDialog:_populateData, with one
---- difference: a standing legume gets no N row.
+--- Build TREATMENT rows modelled on Soil Fertilizer's Soil Treatment dialog
+--- (SoilTreatmentDialog.buildPrescription). The thresholds and rows differ in places;
+--- for example, a standing legume gets no N row here.
 --- Disease uses discovery-gated shownDiseasePressure (nil = Unscouted).
 --- When SoilConstants is invisible from FT, still emit action text (no rates).
 local function _buildTreatments(info, SC, settings)
@@ -396,7 +398,7 @@ local function _buildTreatments(info, SC, settings)
     end
 
     -- Match the bars above: treat against crop target (fallback = fair threshold).
-    -- A legume gets no N advice (it fixes its own nitrogen).
+    -- A standing legume gets no N advice (it fixes its own nitrogen).
     local nVal = info.nitrogen and info.nitrogen.value or 0
     local nNeed = targetN or (nT.fair or 50)
     if _isStandingLegume(info, SC) then
