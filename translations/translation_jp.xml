@@ -2983,6 +2983,7 @@
         <text name="ft_soiltgt_local" text="現在地、%s m セル: N %s、P %s、K %s" />
         <text name="ft_soiltgt_local_none" text="現在地: 土壌データなし" />
         <text name="ft_soiltgt_r_unsupported_crop" text="自動一時停止: 生育中の作物なし" />
+        <text name="ft_soiltgt_r_bare_ground" text="自動一時停止: 未作付けの土地" />
         <text name="ft_soiltgt_r_unavailable" text="自動一時停止: 目標を利用できません" />
         <text name="ft_soiltgt_r_mixed_crop" text="自動一時停止: 作物の境界" />
         <text name="ft_soiltgt_r_mixed_field" text="自動一時停止: フィールドの境界" />

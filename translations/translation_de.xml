@@ -2984,6 +2984,7 @@
         <text name="ft_soiltgt_local" text="Hier, Zellen von %s m: N %s, P %s, K %s" />
         <text name="ft_soiltgt_local_none" text="Hier: kein Bodenwert" />
         <text name="ft_soiltgt_r_unsupported_crop" text="Zielautomatik pausiert: keine wachsende Kultur" />
+        <text name="ft_soiltgt_r_bare_ground" text="Zielautomatik pausiert: unbestellter Boden" />
         <text name="ft_soiltgt_r_unavailable" text="Zielautomatik pausiert: Ziel nicht verfügbar" />
         <text name="ft_soiltgt_r_mixed_crop" text="Zielautomatik pausiert: Kulturgrenze" />
         <text name="ft_soiltgt_r_mixed_field" text="Zielautomatik pausiert: Feldgrenze" />

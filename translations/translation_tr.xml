@@ -2983,6 +2983,7 @@
         <text name="ft_soiltgt_local" text="Burada, %s m hücreler: N %s, P %s, K %s" />
         <text name="ft_soiltgt_local_none" text="Burada: toprak okuması yok" />
         <text name="ft_soiltgt_r_unsupported_crop" text="OTO duraklatıldı: büyüyen ürün yok" />
+        <text name="ft_soiltgt_r_bare_ground" text="OTO duraklatıldı: ekilmemiş arazi" />
         <text name="ft_soiltgt_r_unavailable" text="OTO duraklatıldı: hedef kullanılamıyor" />
         <text name="ft_soiltgt_r_mixed_crop" text="OTO duraklatıldı: ürün sınırı" />
         <text name="ft_soiltgt_r_mixed_field" text="OTO duraklatıldı: tarla sınırı" />

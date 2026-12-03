@@ -74,7 +74,7 @@ const KEYS = [
   "ft_soiltgt_state_reached", "ft_soiltgt_state_binding", "ft_soiltgt_state_hardware", "ft_soiltgt_state_supply",
   "ft_soiltgt_state_quantized", "ft_soiltgt_state_failed", "ft_soiltgt_state_none", "ft_soiltgt_scope",
   "ft_soiltgt_binding", "ft_soiltgt_failed", "ft_soiltgt_litres", "ft_soiltgt_local", "ft_soiltgt_local_none",
-  "ft_soiltgt_r_unsupported_crop", "ft_soiltgt_r_unavailable", "ft_soiltgt_r_mixed_crop", "ft_soiltgt_r_mixed_field",
+  "ft_soiltgt_r_unsupported_crop", "ft_soiltgt_r_bare_ground", "ft_soiltgt_r_unavailable", "ft_soiltgt_r_mixed_crop", "ft_soiltgt_r_mixed_field",
   "ft_soiltgt_r_farm_access", "ft_soiltgt_r_unknown_product", "ft_soiltgt_r_sowability", "ft_soiltgt_r_nozzle_partial",
   "ft_soiltgt_r_cell_overlap", "ft_soiltgt_r_cultivation", "ft_soiltgt_r_source_contract", "ft_soiltgt_r_doubled",
   "ft_soiltgt_r_priming",

@@ -2983,6 +2983,7 @@
         <text name="ft_soiltgt_local" text="Hier, cellen van %s m: N %s, P %s, K %s" />
         <text name="ft_soiltgt_local_none" text="Hier: geen bodemmeting" />
         <text name="ft_soiltgt_r_unsupported_crop" text="AUTO gepauzeerd: geen groeiend gewas" />
+        <text name="ft_soiltgt_r_bare_ground" text="AUTO gepauzeerd: onbezaaide grond" />
         <text name="ft_soiltgt_r_unavailable" text="AUTO gepauzeerd: doel niet beschikbaar" />
         <text name="ft_soiltgt_r_mixed_crop" text="AUTO gepauzeerd: gewasgrens" />
         <text name="ft_soiltgt_r_mixed_field" text="AUTO gepauzeerd: perceelgrens" />

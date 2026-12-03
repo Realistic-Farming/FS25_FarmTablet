@@ -2983,6 +2983,7 @@
         <text name="ft_soiltgt_local" text="현재 위치, %s m 셀: N %s, P %s, K %s" />
         <text name="ft_soiltgt_local_none" text="현재 위치: 토양 측정값 없음" />
         <text name="ft_soiltgt_r_unsupported_crop" text="자동 일시 중지: 자라는 작물 없음" />
+        <text name="ft_soiltgt_r_bare_ground" text="자동 일시 중지: 파종되지 않은 땅" />
         <text name="ft_soiltgt_r_unavailable" text="자동 일시 중지: 목표 사용 불가" />
         <text name="ft_soiltgt_r_mixed_crop" text="자동 일시 중지: 작물 경계" />
         <text name="ft_soiltgt_r_mixed_field" text="자동 일시 중지: 필드 경계" />

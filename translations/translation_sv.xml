@@ -2983,6 +2983,7 @@
         <text name="ft_soiltgt_local" text="Här, celler på %s m: N %s, P %s, K %s" />
         <text name="ft_soiltgt_local_none" text="Här: ingen markavläsning" />
         <text name="ft_soiltgt_r_unsupported_crop" text="AUTO pausad: ingen växande gröda" />
+        <text name="ft_soiltgt_r_bare_ground" text="AUTO pausad: osådd mark" />
         <text name="ft_soiltgt_r_unavailable" text="AUTO pausad: mål ej tillgängligt" />
         <text name="ft_soiltgt_r_mixed_crop" text="AUTO pausad: grödgräns" />
         <text name="ft_soiltgt_r_mixed_field" text="AUTO pausad: fältgräns" />

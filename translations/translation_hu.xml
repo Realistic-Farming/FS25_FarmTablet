@@ -2983,6 +2983,7 @@
         <text name="ft_soiltgt_local" text="Itt, %s m-es cellák: N %s, P %s, K %s" />
         <text name="ft_soiltgt_local_none" text="Itt: nincs talajmérés" />
         <text name="ft_soiltgt_r_unsupported_crop" text="AUTO szünetel: nincs növekvő kultúra" />
+        <text name="ft_soiltgt_r_bare_ground" text="AUTO szünetel: bevetetlen terület" />
         <text name="ft_soiltgt_r_unavailable" text="AUTO szünetel: cél nem elérhető" />
         <text name="ft_soiltgt_r_mixed_crop" text="AUTO szünetel: kultúrahatár" />
         <text name="ft_soiltgt_r_mixed_field" text="AUTO szünetel: táblahatár" />

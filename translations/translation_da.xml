@@ -2983,6 +2983,7 @@
         <text name="ft_soiltgt_local" text="Her, celler på %s m: N %s, P %s, K %s" />
         <text name="ft_soiltgt_local_none" text="Her: ingen jordmåling" />
         <text name="ft_soiltgt_r_unsupported_crop" text="AUTO på pause: ingen voksende afgrøde" />
+        <text name="ft_soiltgt_r_bare_ground" text="AUTO på pause: usået jord" />
         <text name="ft_soiltgt_r_unavailable" text="AUTO på pause: mål ikke tilgængeligt" />
         <text name="ft_soiltgt_r_mixed_crop" text="AUTO på pause: afgrødegrænse" />
         <text name="ft_soiltgt_r_mixed_field" text="AUTO på pause: markgrænse" />
