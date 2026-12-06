@@ -58,7 +58,7 @@ const DIR = join(ROOT, "translations");
 
 const KEYS = [
   "ft_auto_1f_ha", "ft_auto_disabled", "ft_auto_no_owned_fields_found", "ft_auto_nutrient_colours", "ft_auto_pf_dlc_active", "ft_auto_ph",
-  "ft_auto_soil_fertilizer_mod_not_detected", "ft_soil_ppm_pair", "ft_soilnut_disease", "ft_soilnut_fert",
+  "ft_auto_soil_fertilizer_mod_not_detected", "ft_soil_ppm_pair", "ft_soil_ppm", "ft_soilnut_disease", "ft_soilnut_fert",
   "ft_soilnut_field_title_fmt", "ft_soilnut_fields_fmt", "ft_soilnut_help_colours_body", "ft_soilnut_help_ph_body",
   "ft_soilnut_help_ph_title", "ft_soilnut_help_treatment_body", "ft_soilnut_help_urgency_body",
   "ft_soilnut_help_urgency_title", "ft_soilnut_help_what_body", "ft_soilnut_no_actions", "ft_soilnut_no_soil_data_field",
@@ -86,6 +86,7 @@ const KEYS = [
 const ALLOW_ALL = {
   "ft_auto_1f_ha": "ha, the base game's hectare symbol (unit_haShort) in every language here (ru and uk write га)",
   "ft_soil_ppm_pair": "ppm, the unit every language here writes so (ru and uk write мг/кг)",
+  "ft_soil_ppm": "ppm, as in ft_soil_ppm_pair: the exempt N bar's value, the reading alone (ru and uk write мг/кг)",
   "ft_auto_ph": "pH, the chemistry symbol every language here writes so (the metric bar and the treatment label)",
   "ft_soiltgt_rel_unknown": "?, the unknown sign of Soil's PDA card, the same in every language (Soil's own bench excepts it too)",
 };

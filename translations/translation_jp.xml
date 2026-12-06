@@ -2842,6 +2842,7 @@
         <text name="ft_dairy_breed_waiting_server_hint" text="サーバーはこの農場の品種記録をまだ送信していません。それまで畜舎カードは非表示です。" />
         <text name="ft_dairy_breed_help_title" text="品種記録" />
         <text name="ft_dairy_breed_help_body" text="現在の群れは畜舎の搾乳動物を数えます。&#10;タンク内の牛乳は貯蔵された牛乳を生産した品種ごとに&#10;追跡します。古い牛乳の横に新しい群れがいるのは正常です。&#10;不明な牛乳は記録以前のものか、証明できない経路で&#10;入ったものです。ここで品種を評価することはありません。" />
+        <text name="ft_soil_ppm" text="%d ppm" />
         <text name="ft_soil_ppm_pair" text="%d / %d ppm" />
         <text name="ft_notes_help_todo_body" text="農場の作業を記録します。&#10;&#10;&lt; / &gt; で作業テンプレートと畑を選び、&#10;「+ タスクを追加」でリストに追加します。&#10;作業はセーブデータごとに自動保存されます。" />
         <text name="ft_notes_help_actions_body" text="完了 - 作業を完了済みにします (■)&#10;元に戻す - 未完了に戻します (□)&#10;✕    - 作業を完全に削除します&#10;完了済みを消去 - 完了した作業をまとめて削除します" />

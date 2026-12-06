@@ -2842,6 +2842,7 @@
         <text name="ft_dairy_breed_waiting_server_hint" text="Sunucu bu çiftliğin ırk kayıtlarını henüz göndermedi. Ahır kartları o zamana kadar gizli kalır." />
         <text name="ft_dairy_breed_help_title" text="IRK KAYITLARI" />
         <text name="ft_dairy_breed_help_body" text="Şu anki sürü ahırdaki sağmal hayvanları sayar.&#10;Tanktaki süt, depolanan sütü onu üreten ırklara göre&#10;izler. Eski sütün yanında yeni bir sürü normaldir.&#10;Bilinmeyen süt kayıttan öncedir ya da kanıtlanmamış bir&#10;yoldan gelmiştir. Burada hiçbir ırk derecelendirilmez." />
+        <text name="ft_soil_ppm" text="%d ppm" />
         <text name="ft_soil_ppm_pair" text="%d / %d ppm" />
         <text name="ft_notes_help_todo_body" text="Çiftlik görevlerini takip et.&#10;&#10;&lt; / &gt; ile bir görev şablonu ve tarla seç,&#10;sonra + Görev ekle ile listeye ekle.&#10;Görevler her kayıt için otomatik kaydedilir." />
         <text name="ft_notes_help_actions_body" text="Bitti - görevi tamamlandı olarak işaretler (■)&#10;Geri al - görevi yeniden açık yapar (□)&#10;✕    - görevi tamamen siler&#10;Tamamlananları temizle - bitmiş tüm görevleri bir kerede siler" />

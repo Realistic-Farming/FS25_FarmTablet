@@ -2842,6 +2842,7 @@
         <text name="ft_dairy_breed_waiting_server_hint" text="伺服器尚未傳送這座農場的品種記錄。在此之前, 牛舍卡片保持隱藏。" />
         <text name="ft_dairy_breed_help_title" text="品種記錄" />
         <text name="ft_dairy_breed_help_body" text="目前畜群計算牛舍裡的泌乳動物。&#10;槽內牛奶依生產牠的品種追蹤已儲存的牛奶。&#10;舊牛奶旁出現新畜群是正常的。未知牛奶早於記錄,&#10;或經由無法證明的途徑進入。這裡不評價任何品種。" />
+        <text name="ft_soil_ppm" text="%d ppm" />
         <text name="ft_soil_ppm_pair" text="%d / %d ppm" />
         <text name="ft_notes_help_todo_body" text="記錄農場的工作。&#10;&#10;用 &lt; / &gt; 選擇工作範本和田地，&#10;再按「+ 新增工作」加入清單。&#10;工作會依存檔自動儲存。" />
         <text name="ft_notes_help_actions_body" text="完成 - 將工作標為已完成 (■)&#10;復原 - 將它重新標為未完成 (□)&#10;✕    - 完全刪除這項工作&#10;清除已完成 - 一次移除所有已完成的工作" />

@@ -87,3 +87,11 @@
 
 - [x] `build.py` finds npm on Windows (`shutil.which`). It called npm by its bare name, which Python cannot launch on Windows (npm is `npm.cmd`), so a build without `tools/test/node_modules` stopped with WinError 2 before writing the zip. It also keeps `docs/` out of the zip: its Markdown was already excluded, but `docs/kingmods-description.txt` shipped, and nothing in the mod loads it.
 - Build tooling only, no in-game check (TESTING row 577). Found by a fleet sweep that built every mod once from development in a throwaway worktree, on Tyson's word of 2026-10-14.
+
+## 2026-12-05: the Soil app gives no nitrogen advice while Soil says nitrogen is exempt (Realistic-Farming/FS25_SoilFertilizer#1192, #235)
+
+- [x] While `getFieldInfo().nitrogenExempt` is true (soybean or pea standing, as Soil Fertilizer judges it), the treatment plan has no N row and the N bar shows the soil reading alone, in a neutral colour, against no target. A merged card whose lead farmland is exempt takes its N figures from the first other member that is not exempt. The tablet keeps no crop list and no growth rule. With a Soil that publishes no such field, the card is as before.
+- [x] Tests: `tools/test/lua/FT-legume_no_n_advice_test.lua` (75 checks), battery `tools/test/mutate_ft_legume_no_n_advice.py` (26 of 26 killed).
+- [x] In game (FS25 1.25.1.0, single player) with the draft Realistic-Farming/FS25_SoilFertilizer#1200: a planter-sown soybean sown and not up, emerged, mid growth, harvest-ready and cut, with wheat, green bean and bare-field controls; and both tablet builds with SoilFertilizer `development`, whose card draws were identical.
+- [~] Not proved: pea in game, multiplayer, a merged card in game, a combine harvest, languages other than English.
+- Needs Realistic-Farming/FS25_SoilFertilizer#1200 (a draft, for the release after 2.6.1.0).
