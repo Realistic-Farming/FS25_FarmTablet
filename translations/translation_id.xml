@@ -2842,6 +2842,7 @@
         <text name="ft_dairy_breed_waiting_server_hint" text="Server belum mengirim catatan ras peternakan ini. Kartu kandang tetap tersembunyi sampai terkirim." />
         <text name="ft_dairy_breed_help_title" text="CATATAN RAS" />
         <text name="ft_dairy_breed_help_body" text="Kawanan saat ini menghitung hewan perah di kandang.&#10;Susu di tangki mengikuti susu yang tersimpan menurut ras&#10;yang menghasilkannya. Kawanan baru di samping susu lama&#10;itu normal. Susu tidak diketahui berasal dari sebelum&#10;pencatatan atau masuk lewat jalur yang tidak terbukti.&#10;Tidak ada ras yang dinilai di sini." />
+        <text name="ft_soil_ppm" text="%d ppm" />
         <text name="ft_soil_ppm_pair" text="%d / %d ppm" />
         <text name="ft_notes_help_todo_body" text="Catat tugas-tugas pertanianmu.&#10;&#10;Pilih templat tugas dan ladang dengan &lt; / &gt;,&#10;lalu masukkan ke daftar dengan + Tambah tugas.&#10;Tugas disimpan otomatis per simpanan permainan." />
         <text name="ft_notes_help_actions_body" text="Selesai - tandai tugas sebagai selesai (■)&#10;Urungkan - tandai lagi sebagai terbuka (□)&#10;✕    - hapus tugas sepenuhnya&#10;Hapus yang selesai - hapus semua tugas selesai sekaligus" />

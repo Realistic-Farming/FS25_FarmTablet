@@ -2842,6 +2842,7 @@
         <text name="ft_dairy_breed_waiting_server_hint" text="A szerver még nem küldte el ennek a farmnak a fajta-nyilvántartását. Az istállókártyák addig rejtve maradnak." />
         <text name="ft_dairy_breed_help_title" text="FAJTA-NYILVÁNTARTÁS" />
         <text name="ft_dairy_breed_help_body" text="Állomány most az istállóban álló tejelő állatokat számolja.&#10;Tej a tartályban a tárolt tejet követi az azt adó fajták&#10;szerint. Új állomány régi tej mellett normális. Az&#10;ismeretlen tej a nyilvántartás előtti, vagy nem igazolt&#10;úton érkezett. Egyetlen fajtát sem értékelünk itt." />
+        <text name="ft_soil_ppm" text="%d ppm" />
         <text name="ft_soil_ppm_pair" text="%d / %d ppm" />
         <text name="ft_notes_help_todo_body" text="Kövesd nyomon a gazdaság feladatait.&#10;&#10;A &lt; / &gt; gombokkal válassz feladatsablont és táblát,&#10;majd a + Feladat hozzáadása gombbal tedd a listára.&#10;A feladatok mentésenként automatikusan mentődnek." />
         <text name="ft_notes_help_actions_body" text="Kész - a feladat megjelölése elvégzettként (■)&#10;Visszavon - ismét nyitottnak jelöli (□)&#10;✕    - a feladat teljes törlése&#10;Készek törlése - az összes elvégzett feladat törlése egyszerre" />

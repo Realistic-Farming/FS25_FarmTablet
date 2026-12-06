@@ -57,3 +57,13 @@
 
 ## Blocked / waiting on
 - [!] Pocket Profile app (waits on: FS25_WorkerCosts built + stable, and the sprite art pipeline decision).
+
+## 2026-12-05: the Soil app gives no nitrogen advice while Soil says nitrogen is exempt (Realistic-Farming/FS25_SoilFertilizer#1192, #235)
+
+- [x] `src/apps/SoilNutrientApp.lua`: `_nitrogenSource`, no N plan row and a neutral untargeted N bar while exempt; new key `ft_soil_ppm` in all 26 files.
+- [~] Owed: pea in game, multiplayer (a client computes the flag from its own density maps), a merged card in game.
+- [ ] Merged cards: one member farmland stands for N and the card does not name it; its total covers that farmland only; the FERT chip, urgency and "Field report" line stay the lead's.
+- [ ] With Soil Fertilizer's AUTO part of Realistic-Farming/FS25_SoilFertilizer#1192: word its new pause reason in `TGT_REASON`; until then the card drops a reason it does not know.
+- [ ] The help page still says the bars show current / expected; the exempt N bar shows the reading alone (needs translations).
+- [ ] Separate, found while testing: the URGENT and WATCH limits (0.55, 0.30) are applied to Soil's 0 to 100 urgency.
+- [ ] Separate, found while testing: with one field card in the Soil app, the mouse wheel stops above the last lines of the treatment plan.

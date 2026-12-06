@@ -305,10 +305,28 @@ local function _phBar(mode, ph, lastKnown, phOpt)
     return text, 0, FT.C.MUTED
 end
 
+--- [SF-1192] The Soil answer the card judges nitrogen from, or nil when Soil says nitrogen is
+--- not needed (getFieldInfo().nitrogenExempt == true). The tablet keeps no crop list and no
+--- growth rule, so with a Soil that publishes no such field this is always the card's own info.
+--- A merged card whose lead farmland is exempt takes its N figures from the first other member
+--- that answers and is not exempt; it is exempt when no member is such.
+local function _nitrogenSource(soilSys, card)
+    local lead = card.info
+    if lead == nil or lead.nitrogenExempt ~= true then return lead end
+    for _, id in ipairs(card.memberIds or {}) do
+        if id ~= card.id then
+            local member = _pcall(function() return soilSys:getFieldInfo(id) end)
+            if member ~= nil and member.nitrogenExempt ~= true then return member end
+        end
+    end
+    return nil
+end
+
 --- Build TREATMENT rows mirroring SoilTreatmentDialog:_populateData.
 --- Disease uses discovery-gated shownDiseasePressure (nil = Unscouted).
 --- When SoilConstants is invisible from FT, still emit action text (no rates).
-local function _buildTreatments(info, SC, settings)
+--- nInfo (the card's _nitrogenSource): the N row is judged from it; nil gives no N row.
+local function _buildTreatments(info, SC, settings, nInfo)
     local rows = {}
     if info == nil then
         return { { label = "-", text = FT.l10n("ft_soilnut_tr_no_data", "No soil data"), color = FT.C.MUTED } }
@@ -325,7 +343,8 @@ local function _buildTreatments(info, SC, settings)
         rrMult = SC.DIFFICULTY.REPLENISHMENT_MULTIPLIERS[rrIdx] or 1.0
     end
     local ct = info.cropTargets
-    local targetN = (ct and ct.N and ct.N.opt) or (nT.fair or 50)
+    local nct = nInfo and nInfo.cropTargets
+    local targetN = (nct and nct.N and nct.N.opt) or (nT.fair or 50)
     local targetP = (ct and ct.P and ct.P.opt) or (pT.fair or 40)
     local targetK = (ct and ct.K and ct.K.opt) or (kT.fair or 40)
 
@@ -349,13 +368,16 @@ local function _buildTreatments(info, SC, settings)
     end
 
     -- Match the bars above: treat against crop target (fallback = fair threshold).
-    local nVal = info.nitrogen and info.nitrogen.value or 0
+    local nVal = nInfo and nInfo.nitrogen and nInfo.nitrogen.value or 0
     local nNeed = targetN or (nT.fair or 50)
-    if nVal < nNeed * 0.60 then
-        add(FT.l10nAuto("N"), _nutrientActionText(SC, nVal, nNeed, rrMult, fieldArea,
+    local nArea = nInfo and nInfo.fieldArea or 1.0
+    if nInfo == nil then
+        -- no N row: Soil says nitrogen is not needed on this card now
+    elseif nVal < nNeed * 0.60 then
+        add(FT.l10nAuto("N"), _nutrientActionText(SC, nVal, nNeed, rrMult, nArea,
             { { "UREA", "N" }, { "UAN32", "N" } }, FT.l10n("ft_soilnut_tr_urea", "Apply UREA or UAN32")), FT.C.NEGATIVE)
     elseif nVal < nNeed then
-        add(FT.l10nAuto("N"), _nutrientActionText(SC, nVal, nNeed, rrMult, fieldArea,
+        add(FT.l10nAuto("N"), _nutrientActionText(SC, nVal, nNeed, rrMult, nArea,
             { { "AMS", "N" }, { "AN", "N" } }, FT.l10n("ft_soilnut_tr_ams", "Apply AMS or AN")), FT.C.WARNING)
     end
 
@@ -790,6 +812,7 @@ FarmTabletUI:registerDrawer(FT.APP.SOIL_FERT, function(self)
                 info = info,
                 urgency = tonumber(urgency) or 0,
             }
+            card.nInfo = _nitrogenSource(soilSys, card)
             -- Optional depth: a fault here never takes the card down (it draws as today).
             if info ~= nil then
                 local okT, tgt = pcall(_targetBlock, soilSys, card, here, live)
@@ -813,7 +836,7 @@ FarmTabletUI:registerDrawer(FT.APP.SOIL_FERT, function(self)
         local pad = FT.px(8)
         local innerX = x + pad
         local innerW = cw - pad * 2
-        local treats = (info ~= nil) and _buildTreatments(info, SC, settings) or {}
+        local treats = (info ~= nil) and _buildTreatments(info, SC, settings, card.nInfo) or {}
 
         -- Size the card from real content so fields never paint over each other.
         local metricRows = (info ~= nil) and 8 or 0
@@ -882,7 +905,9 @@ FarmTabletUI:registerDrawer(FT.APP.SOIL_FERT, function(self)
         else
             local ct = info.cropTargets
             local thresh = (SC and SC.STATUS_THRESHOLDS) or {}
-            local tN = (ct and ct.N and ct.N.opt) or ((thresh.nitrogen and thresh.nitrogen.fair) or 50)
+            local nInfo = card.nInfo
+            local nct = nInfo and nInfo.cropTargets
+            local tN = (nct and nct.N and nct.N.opt) or ((thresh.nitrogen and thresh.nitrogen.fair) or 50)
             local tP = (ct and ct.P and ct.P.opt) or ((thresh.phosphorus and thresh.phosphorus.fair) or 40)
             local tK = (ct and ct.K and ct.K.opt) or ((thresh.potassium and thresh.potassium.fair) or 40)
 
@@ -890,12 +915,21 @@ FarmTabletUI:registerDrawer(FT.APP.SOIL_FERT, function(self)
                 return math.floor((tonumber(v) or 0) * (factor or 1) + 0.5)
             end
 
-            local nVal = info.nitrogen and info.nitrogen.value or 0
+            local nShown = nInfo or info
+            local nVal = nShown.nitrogen and nShown.nitrogen.value or 0
             local pVal = info.phosphorus and info.phosphorus.value or 0
             local kVal = info.potassium and info.potassium.value or 0
-            y = _drawMetricBar(self, innerX, y, innerW, FT.l10nAuto("N"),
-                FT.l10nFormat("ft_soil_ppm_pair", "%d / %d ppm", ppmVal(nVal, ppm.N), ppmVal(tN, ppm.N)),
-                nVal / math.max(tN, 1), _statusColor(info.nitrogen and info.nitrogen.status))
+            -- Exempt card: the soil reading alone, on the 0-100 soil scale, against no target, in
+            -- a neutral colour whatever the status word.
+            local nText, nRatio, nColor
+            if nInfo == nil then
+                nText = FT.l10nFormat("ft_soil_ppm", "%d ppm", ppmVal(nVal, ppm.N))
+                nRatio, nColor = nVal / 100, FT.C.TEXT_DIM
+            else
+                nText = FT.l10nFormat("ft_soil_ppm_pair", "%d / %d ppm", ppmVal(nVal, ppm.N), ppmVal(tN, ppm.N))
+                nRatio, nColor = nVal / math.max(tN, 1), _statusColor(nInfo.nitrogen and nInfo.nitrogen.status)
+            end
+            y = _drawMetricBar(self, innerX, y, innerW, FT.l10nAuto("N"), nText, nRatio, nColor)
             y = _drawMetricBar(self, innerX, y, innerW, FT.l10nAuto("P"),
                 FT.l10nFormat("ft_soil_ppm_pair", "%d / %d ppm", ppmVal(pVal, ppm.P), ppmVal(tP, ppm.P)),
                 pVal / math.max(tP, 1), _statusColor(info.phosphorus and info.phosphorus.status))
