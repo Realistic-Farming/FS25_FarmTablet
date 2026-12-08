@@ -1,7 +1,7 @@
 # Repository Traffic Dashboard
 
-**Last updated:** 2026-12-06T18:40:02Z
-**Days tracked:** 175 | **Download snapshots:** 1067 (hourly)
+**Last updated:** 2026-12-08T12:54:53Z
+**Days tracked:** 176 | **Download snapshots:** 1070 (hourly)
 
 ---
 
@@ -11,8 +11,8 @@
 
 | Metric | 14-Day Total | Unique |
 |--------|-------------|--------|
-| Page Views | 243 | 126 |
-| Git Clones | 356 | 125 |
+| Page Views | 251 | 128 |
+| Git Clones | 276 | 116 |
 
 > **Engagement:** 1.9 pages per visitor (14-day avg)
 
@@ -30,9 +30,9 @@
 
 ![Conversion](charts/conversion.png)
 
-> **14-day conversion:** 1863 of 126 visitors cloned or downloaded (**1478.5%**)
+> **14-day conversion:** 1864 of 128 visitors cloned or downloaded (**1456.2%**)
 >
-> Unique cloners: 125 | Release downloads: 1738
+> Unique cloners: 116 | Release downloads: 1748
 
 ---
 
@@ -42,9 +42,9 @@
 
 | Channel | Count |
 |---------|-------|
-| Zip Downloads | 1738 |
-| Git Clones (14-day) | 356 |
-| **Total Acquisitions** | **2094** |
+| Zip Downloads | 1748 |
+| Git Clones (14-day) | 276 |
+| **Total Acquisitions** | **2024** |
 
 ---
 
@@ -54,12 +54,12 @@
 
 | Source | Views | Unique |
 |--------|-------|--------|
-| Google | 46 | 41 |
-| github.com | 42 | 33 |
-| realisticfarming.com | 9 | 8 |
-| Bing | 9 | 7 |
-| Yahoo | 2 | 2 |
-| yandex.ru | 2 | 1 |
+| github.com | 46 | 37 |
+| Google | 43 | 39 |
+| realisticfarming.com | 7 | 7 |
+| Bing | 6 | 6 |
+| yandex.ru | 4 | 2 |
+| Yahoo | 3 | 3 |
 | kingmods.net | 1 | 1 |
 | search.brave.com | 1 | 1 |
 
@@ -81,16 +81,16 @@
 
 | Page | Views | Unique |
 |------|-------|--------|
-| `/Realistic-Farming/FS25_FarmTablet` | 129 | 90 |
-| `/Realistic-Farming/FS25_FarmTablet/releases` | 26 | 24 |
-| `/Realistic-Farming/FS25_FarmTablet/releases/tag/v2.7.0.0` | 20 | 18 |
+| `/Realistic-Farming/FS25_FarmTablet` | 129 | 92 |
+| `/Realistic-Farming/FS25_FarmTablet/releases/tag/v2.7.0.0` | 27 | 22 |
+| `/Realistic-Farming/FS25_FarmTablet/releases` | 21 | 20 |
 | `/Realistic-Farming/FS25_FarmTablet/blob/main/.github/images/ft-home.png` | 10 | 8 |
-| `/Realistic-Farming/FS25_FarmTablet/issues/77` | 7 | 6 |
+| `/Realistic-Farming/FS25_FarmTablet/blob/main/.github/images/ft-lockscreen.png` | 6 | 6 |
+| `/Realistic-Farming/FS25_FarmTablet/issues/77` | 6 | 5 |
 | `/Realistic-Farming/FS25_FarmTablet/issues` | 6 | 4 |
 | `/Realistic-Farming/FS25_FarmTablet/pull/234` | 6 | 4 |
 | `/Realistic-Farming/FS25_FarmTablet/pull/235` | 6 | 3 |
-| `/Realistic-Farming/FS25_FarmTablet/issues/212` | 5 | 5 |
-| `/Realistic-Farming/FS25_FarmTablet/blob/main/.github/images/ft-dashboard.png` | 4 | 3 |
+| `/Realistic-Farming/FS25_FarmTablet/blob/main/.github/images/ft-settings.png` | 5 | 5 |
 
 ---
 
