@@ -612,11 +612,23 @@ FarmTabletUI:registerDrawer(FT.APP.WORKER_COSTS, function(self)
     y = self:drawRow(y, "Active Workers", tostring(#activeWorkers),
         nil, #activeWorkers > 0 and FT.C.WARNING or FT.C.TEXT_DIM, nil, true)
 
-    -- Month-to-date costs
+    -- Month-to-date costs: the wages accrued for the farm of the player who holds the tablet.
+    -- Worker Costs keeps the book per farm and per worker:
+    -- monthlyCosts[farmId][workerKey] = { name = ..., amount = ... }. Another farm's rows
+    -- are not added, and a row without a positive amount adds nothing.
     local monthTotal = 0
-    if workerSys and workerSys.monthlyCosts then
-        for _, amt in pairs(workerSys.monthlyCosts) do
-            monthTotal = monthTotal + (amt or 0)
+    local data   = self.system and self.system.data
+    -- The strict read: nil when the player or the player's farm is not known yet, never farm 1.
+    local farmId = data and data:getPlayerFarmIdStrict()
+    if workerSys and type(workerSys.monthlyCosts) == "table" and farmId ~= nil then
+        local farmBook = workerSys.monthlyCosts[farmId]
+        if type(farmBook) == "table" then
+            for _, entry in pairs(farmBook) do
+                local amt = type(entry) == "table" and tonumber(entry.amount) or nil
+                if amt ~= nil and amt > 0 then
+                    monthTotal = monthTotal + amt
+                end
+            end
         end
     end
 

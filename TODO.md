@@ -57,3 +57,10 @@
 
 ## Blocked / waiting on
 - [!] Pocket Profile app (waits on: FS25_WorkerCosts built + stable, and the sprite art pipeline decision).
+
+## 2026-12-09: the Worker Costs "Wages Accrued" total adds the farm's own wages (#237)
+
+- [x] `src/apps/IncomeApp.lua` (Worker Costs drawer): the total reads `workerSystem.monthlyCosts[farmId]`, where `farmId` is `getPlayerFarmIdStrict()`, and adds the positive `amount` of each worker row. Worker Costs has no public getter for one farm's accrual (`_accrualByFarm` is private), so the app reads the table it documents.
+- [x] Tests: `tools/test/lua/FT-237-wages_accrued_total_test.lua` (22 checks, through the real drawer), `tools/test/mutate_ft237_wages_accrued_total.py` (10 mutants, all killed). Suite 60 passed, 0 failed.
+- [~] In game and multiplayer not tested.
+- [ ] `PersonnelApp.lua` and `FinancialCockpitApp.lua` show the roster snapshot's `monthAccrued`, which counts every farm. Not changed here.
