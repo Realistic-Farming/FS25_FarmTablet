@@ -604,16 +604,26 @@ function FT_DataProvider:getWeather()
             w.forecastIsReal = true
         else
             -- Legacy projection (no WeatherGuard): season + cloud heuristic.
-            local SEASONAL_RAIN = {[0]=0.30, [1]=0.12, [2]=0.28, [3]=0.35}
+            -- Keyed by the engine's Season values (Season.SPRING = 1 ... Season.WINTER = 4),
+            -- which env.currentSeason uses.
+            local SEASONAL_RAIN = {
+                [Season.SPRING] = 0.30, [Season.SUMMER] = 0.12,
+                [Season.AUTUMN] = 0.28, [Season.WINTER] = 0.35,
+            }
+            local SEASONAL_MID_TEMP = {
+                [Season.SPRING] = 12, [Season.SUMMER] = 24,
+                [Season.AUTUMN] = 14, [Season.WINTER] = 2,
+            }
+            -- A season that is not a number keeps the spring row, as the old fallback 0 did.
             local season = env.currentSeason
-            season = (type(season) == "number") and math.floor(season) or 0
+            season = (type(season) == "number") and math.floor(season) or Season.SPRING
             local seasonRain = SEASONAL_RAIN[season] or 0.25
             local cloudFC = cloud
             local fc = {}
             for day = 1, 5 do
                 local blend = (day - 1) / 4
                 local rainProb = cloudFC * 0.7 * (1 - blend) + seasonRain * blend
-                local seasonalMid = ({[0]=12, [1]=24, [2]=14, [3]=2})[season] or 15
+                local seasonalMid = SEASONAL_MID_TEMP[season] or 15
                 local projTemp = math.floor(temp + (seasonalMid - temp) * blend * 0.3)
                 local condKeyF, conditionF
                 if     rainProb > 0.60 then condKeyF, conditionF = "storm",    "Stormy"
