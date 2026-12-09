@@ -87,3 +87,9 @@
 
 - [x] `build.py` finds npm on Windows (`shutil.which`). It called npm by its bare name, which Python cannot launch on Windows (npm is `npm.cmd`), so a build without `tools/test/node_modules` stopped with WinError 2 before writing the zip. It also keeps `docs/` out of the zip: its Markdown was already excluded, but `docs/kingmods-description.txt` shipped, and nothing in the mod loads it.
 - Build tooling only, no in-game check (TESTING row 577). Found by a fleet sweep that built every mod once from development in a throwaway worktree, on Tyson's word of 2026-10-14.
+
+## 2026-12-09: the Worker Costs "Wages Accrued" total adds the farm's own wages (#237)
+
+- [x] The Worker Costs app shows the wages accrued this month for the farm of the player who holds the tablet. Before, the row added each value of Worker Costs' monthly table as a number. That table holds one table per farm and per worker, so the app raised a Lua error as soon as one wage was accrued.
+- [x] Unit tests: 60 passed, 0 failed (new `FT-237-wages_accrued_total_test.lua`, 22 checks; 7 passed, 13 failed on the unchanged source, where the last group stops at the error and 2 checks do not run). Mutation battery `mutate_ft237_wages_accrued_total.py`: 10 of 10 killed.
+- [~] Not proved: in game (no run of FS25 for this change), multiplayer. On a client the table is empty, so the row shows 0 there; that was not changed. The Personnel and Financial Cockpit apps read the roster snapshot's `monthAccrued`, which is not per farm; not changed here.
