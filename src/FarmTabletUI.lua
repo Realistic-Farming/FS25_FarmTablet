@@ -1333,7 +1333,7 @@ function FarmTabletUI:_drawAppView()
 end
 
 function FarmTabletUI:_drawContent()
-    if FT and FT.LAYOUT then FT.LAYOUT.bodyClipTop = nil end
+    if FT and FT.LAYOUT then FT.LAYOUT.bodyClipTop = nil; FT.LAYOUT.bodyStartY = nil end
     -- [#212] Any full draw shows the current scroll position, so a pending wheel redraw is met.
     self._contentScrollDirty = false
     self.r:clearAppLayer()
@@ -3216,8 +3216,15 @@ function FarmTabletUI:drawHelpPage(stateKey, appId, headerTitle, accentColor, en
 end
 
 function FarmTabletUI:setContentHeight(totalH)
-    local _, _, _, ch = self:contentInner()
-    self._contentScrollMax  = math.max(0, totalH - ch)
+    local _, floor, _, ch = self:contentInner()
+    -- [#239] totalH is measured from where the body starts, below the app header, so the
+    -- visible part of the body is the depth from that start to the floor, not the whole inner
+    -- box. Taking the whole box left the last lines below the floor at the end of the wheel.
+    -- A page that draws no app header has no start of its own: it keeps the whole box.
+    local visible = ch
+    local startY = FT.LAYOUT.bodyStartY
+    if startY ~= nil then visible = math.max(0, startY - floor) end
+    self._contentScrollMax  = math.max(0, totalH - visible)
     self._contentScrollStep = FT.py(46)
     self._contentScrollY = math.min(self._contentScrollY or 0, self._contentScrollMax)
     self._contentScrollTarget = math.min(self._contentScrollTarget or self._contentScrollY or 0, self._contentScrollMax)
@@ -3306,7 +3313,9 @@ function FarmTabletUI:drawAppHeader(title, subtitle, literalTitle, literalSubtit
     -- touching the underline and clipped by it. py(22) puts the band top at divY - py(9),
     -- 3px clear of bodyClipTop, and leaves the same visual gap for apps that open with a
     -- plain row instead of a header.
-    return divY - FT.py(22)
+    -- [#239] Where the scrolling body starts. setContentHeight measures the visible body from here.
+    FT.LAYOUT.bodyStartY = divY - FT.py(22)
+    return FT.LAYOUT.bodyStartY
 end
 
 -- literalLabel / literalValue, literalText, literalA / literalB (MAINTENANCE row 154): true when that
