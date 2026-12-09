@@ -57,3 +57,8 @@
 
 ## Blocked / waiting on
 - [!] Pocket Profile app (waits on: FS25_WorkerCosts built + stable, and the sprite art pipeline decision).
+
+## 2026-12-09: the Soil app's URGENT and WATCH chips use Soil's 0 to 100 scale (#238)
+
+- [x] `src/apps/SoilNutrientApp.lua`: `_urgencyColor` and `_urgencyLabel` compare with `URGENCY_URGENT = 55` and `URGENCY_WATCH = 30`, not 0.55 and 0.30. No new string, no new key.
+- [~] Owed: the in-game check (a field with a small need shows OK; one with a large need shows URGENT), multiplayer.

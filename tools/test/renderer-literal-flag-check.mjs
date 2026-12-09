@@ -249,7 +249,7 @@ lua(`
     },
     soilSystem = {
       isInitialized = true,
-      getFieldUrgency = function() return 0.8 end,
+      getFieldUrgency = function() return 80 end,  -- Soil gives 0 to 100 (#238): URGENT from 55
       getFieldInfo = function() return {
         nitrogen = { value = 10, status = "poor" }, phosphorus = { value = 30, status = "fair" },
         potassium = { value = 30, status = "fair" }, pH = 5.6, organicMatter = 2.5, weedPressure = 80,
