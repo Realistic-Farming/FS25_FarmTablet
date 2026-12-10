@@ -87,3 +87,9 @@
 
 - [x] `build.py` finds npm on Windows (`shutil.which`). It called npm by its bare name, which Python cannot launch on Windows (npm is `npm.cmd`), so a build without `tools/test/node_modules` stopped with WinError 2 before writing the zip. It also keeps `docs/` out of the zip: its Markdown was already excluded, but `docs/kingmods-description.txt` shipped, and nothing in the mod loads it.
 - Build tooling only, no in-game check (TESTING row 577). Found by a fleet sweep that built every mod once from development in a throwaway worktree, on Tyson's word of 2026-10-14.
+
+## 2026-12-10: the tablet forecast reads the Weather Guard day reads (Weather Guard #12)
+
+- [x] With a Weather Guard that has the day reads, each forecast row is the whole day: its largest rain scale, its rain hours, its high and low. Before, each row was one sampled moment of the day, so a 3-hour shower at 06:00 showed as a clear day when the sample fell on a dry slot. The temperature on a row is the day's high. A Weather Guard without the day reads gives the rows it gave before.
+- [x] Unit tests: 74 passed, 0 failed (new `FT-forecast-day_reads_test.lua`, 36 checks; 18 failed on the unchanged source). Mutation battery `mutate_ft_forecast_day_reads.py`: 15 of 15 killed.
+- [~] Not proved: multiplayer; a real forecast of days 1 to 5 (the in-game run forces one); snow and hail days. The screen draws no rain hours or low yet (needs new translated strings, a later change).
