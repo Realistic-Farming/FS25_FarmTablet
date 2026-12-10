@@ -57,3 +57,10 @@
 
 ## Blocked / waiting on
 - [!] Pocket Profile app (waits on: FS25_WorkerCosts built + stable, and the sprite art pipeline decision).
+
+## 2026-12-10: the tablet forecast reads the Weather Guard day reads (Weather Guard #12)
+
+- [x] `src/utils/DataProvider.lua` (`getWeather`, Weather Guard branch): rows come from `getForecastDayRain` and `getForecastDayTemperature` when Weather Guard publishes them; the row also carries `rainHours`, `coveredHours`, `tempHigh`, `tempLow`. Without them the code reads `getForecastRain` and `getForecastTemperature` as before.
+- [x] Tests: `tools/test/lua/FT-forecast-day_reads_test.lua` (36 checks, through the real `getWeather`), `tools/test/mutate_ft_forecast_day_reads.py` (15 mutants, all killed). Suite 74 passed, 0 failed.
+- [~] In game: 14 of 14 on a forced forecast with the Weather Guard PR build; multiplayer not tested.
+- [ ] `WeatherApp.lua` does not draw rain hours or the low yet (needs new strings in every language).
