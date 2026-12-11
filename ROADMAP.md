@@ -87,3 +87,10 @@
 
 - [x] `build.py` finds npm on Windows (`shutil.which`). It called npm by its bare name, which Python cannot launch on Windows (npm is `npm.cmd`), so a build without `tools/test/node_modules` stopped with WinError 2 before writing the zip. It also keeps `docs/` out of the zip: its Markdown was already excluded, but `docs/kingmods-description.txt` shipped, and nothing in the mod loads it.
 - Build tooling only, no in-game check (TESTING row 577). Found by a fleet sweep that built every mod once from development in a throwaway worktree, on Tyson's word of 2026-10-14.
+
+## 2026-12-11: the Financial Cockpit keeps its monthly history without StateLedger (no issue)
+
+- [x] Without StateLedger the cockpit still recorded every closed month, and each reload started the history again. It now writes `farm_tablet_financial_history.xml` in the savegame folder with the career save and reads it when it binds. With StateLedger the module is registered as before and no file is written. A client neither writes nor reads it.
+- [x] `bind()` no longer marks itself done while the savegame folder is unknown; it tries again on the next call. The page no longer says "No StateLedger (live vitals only)" when the own file keeps the history.
+- [x] Bar `FT-d13-cockpit_history_own_file_test.lua` and `mutate_ft_cockpit_history_own_file.py` (23 mutants, all killed).
+- [~] Not proved: the game itself (the real XMLFile calls), and multiplayer.
