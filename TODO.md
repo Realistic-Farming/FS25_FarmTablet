@@ -64,3 +64,10 @@
 - [x] Tests: `tools/test/lua/FT-forecast-day_reads_test.lua` (36 checks, through the real `getWeather`), `tools/test/mutate_ft_forecast_day_reads.py` (15 mutants, all killed). Suite 74 passed, 0 failed.
 - [~] In game: 14 of 14 on a forced forecast with the Weather Guard PR build; multiplayer not tested.
 - [ ] `WeatherApp.lua` does not draw rain hours or the low yet (needs new strings in every language).
+
+## 2026-12-09: the legacy weather forecast uses the game's season numbers (#236)
+
+- [x] `src/utils/DataProvider.lua` (`getWeather`, the projection used without Weather Guard): `SEASONAL_RAIN` and the seasonal mid temperature are keyed by `Season.SPRING` to `Season.WINTER` (1 to 4), not 0 to 3. A missing season keeps the spring row, as the old fallback 0 did.
+- [x] Tests: `tools/test/lua/FT-236-forecast_season_keys_test.lua` (14 checks, through the real `getWeather`), `tools/test/mutate_ft236_forecast_season_keys.py` (10 mutants, all killed). Suite 52 passed, 0 failed.
+- [~] In game and multiplayer not tested.
+- [ ] `FT_DataProvider:getSeasonName` still reads `SEASON_NAMES[seasonIdx + 1]`, so the game's season 1 (spring) shows as "Summer" on the lock screen and in Farm Stats. Same fault, other lines, not changed here.

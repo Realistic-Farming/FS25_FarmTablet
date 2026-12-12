@@ -93,3 +93,9 @@
 - [x] With a Weather Guard that has the day reads, each forecast row is the whole day: its largest rain scale, its rain hours, its high and low. Before, each row was one sampled moment of the day, so a 3-hour shower at 06:00 showed as a clear day when the sample fell on a dry slot. The temperature on a row is the day's high. A Weather Guard without the day reads gives the rows it gave before.
 - [x] Unit tests: 74 passed, 0 failed (new `FT-forecast-day_reads_test.lua`, 36 checks; 18 failed on the unchanged source). Mutation battery `mutate_ft_forecast_day_reads.py`: 15 of 15 killed.
 - [~] Not proved: multiplayer; a real forecast of days 1 to 5 (the in-game run forces one); snow and hail days. The screen draws no rain hours or low yet (needs new translated strings, a later change).
+
+## 2026-12-09: the legacy weather forecast uses the game's season numbers (#236)
+
+- [x] Without Weather Guard, the forecast's rain chance and temperature now follow the season of the game. Before, each season used the row of the next one (spring the summer row, summer the autumn row, autumn the winter row) and winter used the default row (25 percent rain, mid temperature 15). Now spring gives 30 percent rain and a mid temperature of 12, summer 12 and 24, autumn 28 and 14, winter 35 and 2.
+- [x] Unit tests: 52 passed, 0 failed (new `FT-236-forecast_season_keys_test.lua`, 14 checks; 4 passed, 10 failed on the unchanged source). Mutation battery `mutate_ft236_forecast_season_keys.py`: 10 of 10 killed.
+- [~] Not proved: in game (no run of FS25 for this change), multiplayer. The season name shown on the lock screen and in the Farm Stats app (`getSeasonName`) counts from 0 as well and is not changed here.
