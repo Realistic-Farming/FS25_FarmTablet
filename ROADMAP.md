@@ -93,3 +93,9 @@
 - [x] A field card's chip and left tick read Soil's `getFieldUrgency`, a score from 0 to 100, and compared it with 0.55 and 0.30. Nearly every field with any need drew URGENT and the red tick: only N short (about 12 of 100) read URGENT. The limits are now 55 (URGENT) and 30 (WATCH) on that scale, the same shares. The card order is unchanged.
 - [x] Tests: `tools/test/lua/FT-238_soil_urgency_scale_test.lua` (33 checks, 15 fail on development), battery `tools/test/mutate_ft_238_soil_urgency_scale.py` (10 of 10 killed). The Soil stand-in in `tools/test/renderer-literal-flag-check.mjs` gave 0.8 for the urgency; it now gives 80.
 - [~] Not proved: in game (the test is owed), multiplayer, a controller. No text changed, so no language is affected.
+
+## 2026-12-09: the legacy weather forecast uses the game's season numbers (#236)
+
+- [x] Without Weather Guard, the forecast's rain chance and temperature now follow the season of the game. Before, each season used the row of the next one (spring the summer row, summer the autumn row, autumn the winter row) and winter used the default row (25 percent rain, mid temperature 15). Now spring gives 30 percent rain and a mid temperature of 12, summer 12 and 24, autumn 28 and 14, winter 35 and 2.
+- [x] Unit tests: 52 passed, 0 failed (new `FT-236-forecast_season_keys_test.lua`, 14 checks; 4 passed, 10 failed on the unchanged source). Mutation battery `mutate_ft236_forecast_season_keys.py`: 10 of 10 killed.
+- [~] Not proved: in game (no run of FS25 for this change), multiplayer. The season name shown on the lock screen and in the Farm Stats app (`getSeasonName`) counts from 0 as well and is not changed here.
