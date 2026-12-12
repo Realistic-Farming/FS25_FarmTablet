@@ -62,6 +62,12 @@
 
 - [x] `src/apps/SoilNutrientApp.lua`: `_urgencyColor` and `_urgencyLabel` compare with `URGENCY_URGENT = 55` and `URGENCY_WATCH = 30`, not 0.55 and 0.30. No new string, no new key.
 - [~] Owed: the in-game check (a field with a small need shows OK; one with a large need shows URGENT), multiplayer.
+## 2026-12-09: the Worker Costs "Wages Accrued" total adds the farm's own wages (#237)
+
+- [x] `src/apps/IncomeApp.lua` (Worker Costs drawer): the total reads `workerSystem.monthlyCosts[farmId]`, where `farmId` is `getPlayerFarmIdStrict()`, and adds the positive `amount` of each worker row. Worker Costs has no public getter for one farm's accrual (`_accrualByFarm` is private), so the app reads the table it documents.
+- [x] Tests: `tools/test/lua/FT-237-wages_accrued_total_test.lua` (22 checks, through the real drawer), `tools/test/mutate_ft237_wages_accrued_total.py` (10 mutants, all killed). Suite 60 passed, 0 failed.
+- [~] In game and multiplayer not tested.
+- [ ] `PersonnelApp.lua` and `FinancialCockpitApp.lua` show the roster snapshot's `monthAccrued`, which counts every farm. Not changed here.
 
 ## 2026-12-09: the legacy weather forecast uses the game's season numbers (#236)
 

@@ -93,6 +93,11 @@
 - [x] A field card's chip and left tick read Soil's `getFieldUrgency`, a score from 0 to 100, and compared it with 0.55 and 0.30. Nearly every field with any need drew URGENT and the red tick: only N short (about 12 of 100) read URGENT. The limits are now 55 (URGENT) and 30 (WATCH) on that scale, the same shares. The card order is unchanged.
 - [x] Tests: `tools/test/lua/FT-238_soil_urgency_scale_test.lua` (33 checks, 15 fail on development), battery `tools/test/mutate_ft_238_soil_urgency_scale.py` (10 of 10 killed). The Soil stand-in in `tools/test/renderer-literal-flag-check.mjs` gave 0.8 for the urgency; it now gives 80.
 - [~] Not proved: in game (the test is owed), multiplayer, a controller. No text changed, so no language is affected.
+## 2026-12-09: the Worker Costs "Wages Accrued" total adds the farm's own wages (#237)
+
+- [x] The Worker Costs app shows the wages accrued this month for the farm of the player who holds the tablet. Before, the row added each value of Worker Costs' monthly table as a number. That table holds one table per farm and per worker, so the app raised a Lua error as soon as one wage was accrued.
+- [x] Unit tests: 60 passed, 0 failed (new `FT-237-wages_accrued_total_test.lua`, 22 checks; 7 passed, 13 failed on the unchanged source, where the last group stops at the error and 2 checks do not run). Mutation battery `mutate_ft237_wages_accrued_total.py`: 10 of 10 killed.
+- [~] Not proved: in game (no run of FS25 for this change), multiplayer. On a client the table is empty, so the row shows 0 there; that was not changed. The Personnel and Financial Cockpit apps read the roster snapshot's `monthAccrued`, which is not per farm; not changed here.
 
 ## 2026-12-09: the legacy weather forecast uses the game's season numbers (#236)
 
