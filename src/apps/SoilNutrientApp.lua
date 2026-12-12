@@ -114,17 +114,21 @@ local function _barColor(ratio, invert)
     return FT.C.NEGATIVE
 end
 
+-- Soil's getFieldUrgency returns a score from 0 to 100, so the limits are on that scale (#238).
+local URGENCY_URGENT = 55
+local URGENCY_WATCH  = 30
+
 local function _urgencyColor(u)
     u = tonumber(u) or 0
-    if u >= 0.55 then return FT.C.NEGATIVE end
-    if u >= 0.30 then return FT.C.WARNING end
+    if u >= URGENCY_URGENT then return FT.C.NEGATIVE end
+    if u >= URGENCY_WATCH then return FT.C.WARNING end
     return FT.C.POSITIVE
 end
 
 local function _urgencyLabel(u)
     u = tonumber(u) or 0
-    if u >= 0.55 then return FT.l10n("ft_soilnut_urgent", "URGENT") end
-    if u >= 0.30 then return FT.l10n("ft_soilnut_watch", "WATCH") end
+    if u >= URGENCY_URGENT then return FT.l10n("ft_soilnut_urgent", "URGENT") end
+    if u >= URGENCY_WATCH then return FT.l10n("ft_soilnut_watch", "WATCH") end
     return FT.l10n("ft_soilnut_ok", "OK")
 end
 
