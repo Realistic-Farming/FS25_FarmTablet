@@ -65,3 +65,10 @@
 - [ ] Old workaround pads become blank space at the end of the page now that the travel is measured from the body: Settings (`SettingsApp.lua` +900), Updates (+120), `MarketDynamicsApp.lua`, Farm Stats (+28). They can be cut back in their own change.
 - [ ] The scroll bar's thumb size still divides by the whole inner box, not the body below the header.
 - [ ] Pages that draw a fixed strip under the header and measure their height from below it (Personnel and Irrigation Suite draw tab buttons; App Store, Settings and Updates start below a sub-header, not checked in detail) get part of the travel and stay short by the strip's height. They could pass their own start to `setContentHeight`. Not proved on a real page.
+
+## 2026-12-09: the legacy weather forecast uses the game's season numbers (#236)
+
+- [x] `src/utils/DataProvider.lua` (`getWeather`, the projection used without Weather Guard): `SEASONAL_RAIN` and the seasonal mid temperature are keyed by `Season.SPRING` to `Season.WINTER` (1 to 4), not 0 to 3. A missing season keeps the spring row, as the old fallback 0 did.
+- [x] Tests: `tools/test/lua/FT-236-forecast_season_keys_test.lua` (14 checks, through the real `getWeather`), `tools/test/mutate_ft236_forecast_season_keys.py` (10 mutants, all killed). Suite 52 passed, 0 failed.
+- [~] In game and multiplayer not tested.
+- [ ] `FT_DataProvider:getSeasonName` still reads `SEASON_NAMES[seasonIdx + 1]`, so the game's season 1 (spring) shows as "Summer" on the lock screen and in Farm Stats. Same fault, other lines, not changed here.
