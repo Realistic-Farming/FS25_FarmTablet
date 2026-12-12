@@ -88,6 +88,12 @@
 - [x] `build.py` finds npm on Windows (`shutil.which`). It called npm by its bare name, which Python cannot launch on Windows (npm is `npm.cmd`), so a build without `tools/test/node_modules` stopped with WinError 2 before writing the zip. It also keeps `docs/` out of the zip: its Markdown was already excluded, but `docs/kingmods-description.txt` shipped, and nothing in the mod loads it.
 - Build tooling only, no in-game check (TESTING row 577). Found by a fleet sweep that built every mod once from development in a throwaway worktree, on Tyson's word of 2026-10-14.
 
+## 2026-12-11: the Financial Cockpit keeps its monthly history without StateLedger (no issue)
+
+- [x] Without StateLedger the cockpit still recorded every closed month, and each reload started the history again. It now writes `farm_tablet_financial_history.xml` in the savegame folder with the career save and reads it when it binds. With StateLedger the module is registered as before and no file is written. A client neither writes nor reads it.
+- [x] `bind()` no longer marks itself done while the savegame folder is unknown; it tries again on the next call. The page no longer says "No StateLedger (live vitals only)" when the own file keeps the history.
+- [x] Bar `FT-d13-cockpit_history_own_file_test.lua` and `mutate_ft_cockpit_history_own_file.py` (23 mutants, all killed).
+- [~] Not proved: the game itself (the real XMLFile calls), and multiplayer.
 ## 2026-12-09: the mouse wheel reaches the last line of an app page (#239)
 
 - [x] `setContentHeight` took the travel as the content height less the whole inner box, but the body starts below the app header, so the travel was short by the header's height (about 48 reference pixels) less the page's own bottom pad. Pages that start their body right under the header and pad little (the Soil app, a plain page of rows) stopped short of their last lines. It now takes the depth from where the body starts down to the floor. In the test, one Soil card (N, a UREA line, a UAN32 line, P, "Above target - skip P product this pass.") ended with its last line 0.023 of the screen height below the floor at the default text size, and 0.067 below at the largest (1.5); it is now drawn at the end of the wheel at 1.0, 1.25 and 1.5. Pages that pad a lot (Settings) already reached their end and now end with more blank space; pages with a fixed strip under the header (Personnel, Irrigation Suite) are still short by the strip's height.

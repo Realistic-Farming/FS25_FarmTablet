@@ -36,7 +36,7 @@ local BAND_RANK = { red = 3, amber = 2, green = 1 }
 
 local _view       = "home"   -- home | vital | history | forecast | flows
 local _vitalFocus = nil
-local _bound      = false
+FinancialCockpit._bound = false   -- a field, not a local: a new session (and the bench) resets it
 local _cache      = { t = -1e9, snap = nil }
 
 -- Own history (StateLedger-backed when present).
@@ -673,23 +673,152 @@ local function _sampleClosedMonth(ctx)
     end
 end
 
+-- ── Own file (no StateLedger) ─────────────────────────────
+-- Without StateLedger the history has no home, so every reload started it again. The own file
+-- keeps it in the savegame folder, written with the career save and read when the cockpit binds.
+-- Numbers are written as text with 17 digits so a balance round-trips exactly.
+
+FinancialCockpit.OWN_FILE = "farm_tablet_financial_history.xml"
+FinancialCockpit._ownFile = false   -- true once the cockpit relies on the own file
+
+local MONTH_FIELDS = { "year", "monthIndex", "farmId", "closingBalance", "loan", "nativeLoan",
+                       "emergencyDebt", "totalDebt" }
+local MONTH_TEXT   = { "debtBasis", "flowBasis" }
+local YEAR_FIELDS  = { "year", "farmId", "yearEndBalance", "yearEndLoan", "yearEndDebt" }
+local YEAR_TEXT    = { "debtBasis" }
+
+function FinancialCockpit._ownFilePath()
+    local mi = g_currentMission ~= nil and g_currentMission.missionInfo or nil
+    if mi == nil or mi.savegameDirectory == nil then return nil end
+    return mi.savegameDirectory .. "/" .. FinancialCockpit.OWN_FILE
+end
+
+local function _writeRow(xml, key, row, nums, texts, flowKey)
+    for _, f in ipairs(nums) do
+        local n = _finiteNumber(row[f])
+        if n ~= nil then xml:setString(key .. "#" .. f, string.format("%.17g", n)) end
+    end
+    for _, f in ipairs(texts) do
+        if type(row[f]) == "string" then xml:setString(key .. "#" .. f, row[f]) end
+    end
+    local i = 0
+    local names = {}
+    for k in pairs(type(row[flowKey]) == "table" and row[flowKey] or {}) do names[#names + 1] = tostring(k) end
+    table.sort(names)
+    for _, k in ipairs(names) do
+        local n = _finiteNumber(row[flowKey][k])
+        if n ~= nil then
+            local fk = string.format("%s.flow(%d)", key, i)
+            xml:setString(fk .. "#name", k)
+            xml:setString(fk .. "#value", string.format("%.17g", n))
+            i = i + 1
+        end
+    end
+end
+
+local function _readRow(xml, key, nums, texts, flowKey)
+    local row = {}
+    for _, f in ipairs(nums) do
+        local v = xml:getString(key .. "#" .. f, nil)
+        if v ~= nil then row[f] = tonumber(v) end
+    end
+    for _, f in ipairs(texts) do row[f] = xml:getString(key .. "#" .. f, nil) end
+    row[flowKey] = {}
+    local i = 0
+    while true do
+        local fk = string.format("%s.flow(%d)", key, i)
+        local name = xml:getString(fk .. "#name", nil)
+        if name == nil then break end
+        local v = tonumber(xml:getString(fk .. "#value", nil))
+        if v ~= nil then row[flowKey][name] = v end
+        i = i + 1
+    end
+    return row
+end
+
+--- Write the history to its own file. False when the ledger has it, on a client, or on failure.
+function FinancialCockpit.saveOwnFile()
+    if not FinancialCockpit._ownFile or not _isServer() then return false end
+    local path = FinancialCockpit._ownFilePath()
+    if path == nil then return false end
+    local xml = XMLFile.create("FTFinancialHistory", path, "financialHistory")
+    if not xml then return false end
+    xml:setInt("financialHistory#version", 1)
+    for i, row in ipairs(_hist.monthly) do
+        _writeRow(xml, string.format("financialHistory.monthly.row(%d)", i - 1), row, MONTH_FIELDS, MONTH_TEXT, "perSourceFlowTotals")
+    end
+    for i, row in ipairs(_hist.yearly) do
+        _writeRow(xml, string.format("financialHistory.yearly.row(%d)", i - 1), row, YEAR_FIELDS, YEAR_TEXT, "perSourceFlowSums")
+    end
+    xml:save()
+    xml:delete()
+    return true
+end
+
+--- Read the own file into the history. False when there is none or it cannot be read.
+function FinancialCockpit.loadOwnFile(force)
+    if (not FinancialCockpit._ownFile and not force) or not _isServer() then return false end
+    local path = FinancialCockpit._ownFilePath()
+    if path == nil or not fileExists(path) then return false end
+    local xml = XMLFile.load("FTFinancialHistory", path)
+    if not xml then return false end
+    local data = { monthly = {}, yearly = {} }
+    local i = 0
+    while xml:hasProperty(string.format("financialHistory.monthly.row(%d)", i)) do
+        data.monthly[#data.monthly + 1] = _readRow(xml, string.format("financialHistory.monthly.row(%d)", i), MONTH_FIELDS, MONTH_TEXT, "perSourceFlowTotals")
+        i = i + 1
+    end
+    i = 0
+    while xml:hasProperty(string.format("financialHistory.yearly.row(%d)", i)) do
+        data.yearly[#data.yearly + 1] = _readRow(xml, string.format("financialHistory.yearly.row(%d)", i), YEAR_FIELDS, YEAR_TEXT, "perSourceFlowSums")
+        i = i + 1
+    end
+    xml:delete()
+    _deserializeHistory(data)
+    return true
+end
+
+-- The career save writes the own-file history (a no-op while StateLedger carries it). Hooked once.
+function FinancialCockpit._hookSave()
+    if FinancialCockpit._saveHooked then return end
+    if FSCareerMissionInfo == nil or Utils == nil or Utils.appendedFunction == nil then return end
+    FinancialCockpit._saveHooked = true
+    FSCareerMissionInfo.saveToXMLFile = Utils.appendedFunction(FSCareerMissionInfo.saveToXMLFile,
+        function() FinancialCockpit.saveOwnFile() end)
+end
+
 function FinancialCockpit.bind()
-    if _bound then return true end
+    if FinancialCockpit._bound then return true end
     local tg = _timeGuard()
     if tg == nil then return false end
 
+    local registered = false
     local ledger = _stateLedger()
     if ledger ~= nil and type(ledger.registerModule) == "function" then
-        pcall(function()
-            ledger:registerModule(LEDGER_MODULE, {
+        local ok, res = pcall(function()
+            return ledger:registerModule(LEDGER_MODULE, {
                 serialize = function()
                     return _serializeHistory()
                 end,
                 deserialize = function(data)
                     _deserializeHistory(data)
+                    -- StateLedger has no block for us (a save made before it was installed): take
+                    -- the history the own file kept, once, instead of starting empty.
+                    if #_hist.monthly == 0 and #_hist.yearly == 0 then
+                        FinancialCockpit.loadOwnFile(true)
+                    end
                 end,
             })
         end)
+        -- registerModule returns false when it refuses the module: then the own file keeps the history.
+        registered = ok and res == true
+    end
+    if not registered then
+        -- No StateLedger: the history lives in its own file in the savegame folder.
+        -- The savegame folder is not known yet: bind again on the next call rather than start empty.
+        if FinancialCockpit._ownFilePath() == nil and _isServer() then return false end
+        FinancialCockpit._ownFile = true
+        FinancialCockpit.loadOwnFile()
     end
 
     -- Prefer no-money month accrual (server-only, cursor-idempotent).
@@ -713,7 +842,8 @@ function FinancialCockpit.bind()
         end)
     end
 
-    _bound = true
+    FinancialCockpit._hookSave()
+    FinancialCockpit._bound = true
     return true
 end
 
@@ -1385,7 +1515,7 @@ local function _gather(self)
         rwe = _readRweSignal(),
         flowGaps = gaps,
         historyMode = _historyMode(),
-        ledgerPresent = _stateLedger() ~= nil,
+        ledgerPresent = _stateLedger() ~= nil or FinancialCockpit._ownFile == true,
         monthlyCount = #_ownFarmMonthly(farmId),
         yearlyCount = #_hist.yearly,
     }

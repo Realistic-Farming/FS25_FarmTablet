@@ -58,6 +58,10 @@
 ## Blocked / waiting on
 - [!] Pocket Profile app (waits on: FS25_WorkerCosts built + stable, and the sprite art pipeline decision).
 
+## Financial Cockpit history without StateLedger (2026-12-11)
+- [x] Own file `farm_tablet_financial_history.xml` (bar and 23 mutants).
+- [~] In game (owed): record a month, save, reload with StateLedger absent, and check the rows return.
+- [ ] Not part of this change: `FieldJobsApp` loads at source time when the mission may be nil, and `provider.xml` is global, not per save.
 ## 2026-12-09: the mouse wheel reaches the last line of an app page (#239)
 
 - [x] `src/apps/SoilNutrientApp.lua`: the card height uses `_metricBarAdvance()`, the same value the bars advance by. `src/FarmTabletUI.lua`: `drawAppHeader` records `FT.LAYOUT.bodyStartY`, `_drawContent` clears it, `setContentHeight` measures the visible body from it down to the floor.
