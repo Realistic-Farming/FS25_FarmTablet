@@ -88,6 +88,12 @@
 - [x] `build.py` finds npm on Windows (`shutil.which`). It called npm by its bare name, which Python cannot launch on Windows (npm is `npm.cmd`), so a build without `tools/test/node_modules` stopped with WinError 2 before writing the zip. It also keeps `docs/` out of the zip: its Markdown was already excluded, but `docs/kingmods-description.txt` shipped, and nothing in the mod loads it.
 - Build tooling only, no in-game check (TESTING row 577). Found by a fleet sweep that built every mod once from development in a throwaway worktree, on Tyson's word of 2026-10-14.
 
+## 2026-12-12: the Workshop app's REPAIR VEHICLE button repairs through the engine
+
+- [x] The button sends the engine's own `WearableRepairEvent` for the selected vehicle, as the base game's workshop screen does. The server then charges the repair price to the vehicle's farm and sets the damage to 0. Before, the button wrote the paint wear field, a field the engine does not have, and a call the workshop placeable does not have. On a client it sent `VehicleRepairEvent`, which FS25 does not have. The damage the app shows as Wear never changed and no price was charged.
+- [x] The price is read from the farm that owns the vehicle, because the server charges that farm. While a sent repair is unanswered (5 s) the button is not drawn, so a second click cannot charge twice. With too little money the button shows the engine's not-enough-money message and sends nothing, as the base game's workshop screen does.
+- [x] Unit tests: new `FT-workshop_repair_engine_test.lua` (27 checks; 11 passed, 16 failed on the unchanged source). Mutation battery `mutate_ft_workshop_repair_engine.py`: 21 of 21 killed.
+- [~] Not proved: in game (the change is reached only from a click on the tablet screen, which the test harness cannot make), multiplayer.
 ## 2026-12-11: the Financial Cockpit keeps its monthly history without StateLedger (no issue)
 
 - [x] Without StateLedger the cockpit still recorded every closed month, and each reload started the history again. It now writes `farm_tablet_financial_history.xml` in the savegame folder with the career save and reads it when it binds. With StateLedger the module is registered as before and no file is written. A client neither writes nor reads it.
