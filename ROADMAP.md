@@ -94,6 +94,22 @@
 - [x] `bind()` no longer marks itself done while the savegame folder is unknown; it tries again on the next call. The page no longer says "No StateLedger (live vitals only)" when the own file keeps the history.
 - [x] Bar `FT-d13-cockpit_history_own_file_test.lua` and `mutate_ft_cockpit_history_own_file.py` (23 mutants, all killed).
 - [~] Not proved: the game itself (the real XMLFile calls), and multiplayer.
+## 2026-12-09: the mouse wheel reaches the last line of an app page (#239)
+
+- [x] `setContentHeight` took the travel as the content height less the whole inner box, but the body starts below the app header, so the travel was short by the header's height (about 48 reference pixels) less the page's own bottom pad. Pages that start their body right under the header and pad little (the Soil app, a plain page of rows) stopped short of their last lines. It now takes the depth from where the body starts down to the floor. In the test, one Soil card (N, a UREA line, a UAN32 line, P, "Above target - skip P product this pass.") ended with its last line 0.023 of the screen height below the floor at the default text size, and 0.067 below at the largest (1.5); it is now drawn at the end of the wheel at 1.0, 1.25 and 1.5. Pages that pad a lot (Settings) already reached their end and now end with more blank space; pages with a fixed strip under the header (Personnel, Irrigation Suite) are still short by the strip's height.
+- [x] The Soil card's own height is sized with the same bar advance the card draws. It reserved 24 reference pixels a metric bar and drew about 29.7 (more at larger text), so at every text size the card was shorter than its lines (about 46 reference pixels at 1.0), cards overlapped with three on screen, and the page height under-measured it. At the default size every Soil card with data is now about 46 reference pixels taller, and the one-card scroll maximum goes from 0.0222 to 0.1093.
+- [x] Tests: `tools/test/lua/FT-239_soil_scroll_end_test.lua` (38 checks, 14 fail on development), battery `tools/test/mutate_ft_239_scroll_end.py` (10 of 10 killed). `tools/test/renderer-parity-check.mjs` allows one named change: the Farm Stats page now scrolls a little into its own bottom pad and draws a scroll bar it does not need (a small cosmetic change, not a fix).
+- [~] Not proved: in game (the test is owed), a controller, other screen sizes, multiplayer. Only the Soil app and a plain test page are driven through the wheel; the other pages share the function.
+## 2026-12-09: the Soil app's URGENT and WATCH chips use Soil's 0 to 100 scale (#238)
+
+- [x] A field card's chip and left tick read Soil's `getFieldUrgency`, a score from 0 to 100, and compared it with 0.55 and 0.30. Nearly every field with any need drew URGENT and the red tick: only N short (about 12 of 100) read URGENT. The limits are now 55 (URGENT) and 30 (WATCH) on that scale, the same shares. The card order is unchanged.
+- [x] Tests: `tools/test/lua/FT-238_soil_urgency_scale_test.lua` (33 checks, 15 fail on development), battery `tools/test/mutate_ft_238_soil_urgency_scale.py` (10 of 10 killed). The Soil stand-in in `tools/test/renderer-literal-flag-check.mjs` gave 0.8 for the urgency; it now gives 80.
+- [~] Not proved: in game (the test is owed), multiplayer, a controller. No text changed, so no language is affected.
+## 2026-12-09: the Worker Costs "Wages Accrued" total adds the farm's own wages (#237)
+
+- [x] The Worker Costs app shows the wages accrued this month for the farm of the player who holds the tablet. Before, the row added each value of Worker Costs' monthly table as a number. That table holds one table per farm and per worker, so the app raised a Lua error as soon as one wage was accrued.
+- [x] Unit tests: 60 passed, 0 failed (new `FT-237-wages_accrued_total_test.lua`, 22 checks; 7 passed, 13 failed on the unchanged source, where the last group stops at the error and 2 checks do not run). Mutation battery `mutate_ft237_wages_accrued_total.py`: 10 of 10 killed.
+- [~] Not proved: in game (no run of FS25 for this change), multiplayer. On a client the table is empty, so the row shows 0 there; that was not changed. The Personnel and Financial Cockpit apps read the roster snapshot's `monthAccrued`, which is not per farm; not changed here.
 
 ## 2026-12-09: the legacy weather forecast uses the game's season numbers (#236)
 

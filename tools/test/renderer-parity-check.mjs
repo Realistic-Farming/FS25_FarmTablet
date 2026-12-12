@@ -17,6 +17,12 @@
 //     A text with no letters (a clock, a count) the old pass reshaped is allowed and counted apart.
 //   - Listed and allowed too: a name the old code cut while still English and translated afterwards, now
 //     translated first and cut to the width it was sized for.
+//   - Listed and allowed too (#239): the pages named in SCROLLS_NOW (farm_stats). In this harness it fits the
+//     box and showed all its text before, with no scroll. Now it scrolls a little, into its own bottom pad
+//     (FarmStatsApp.lua, +FT.py(28)), because the travel is measured from the body and not the box, and it
+//     draws one more text, the scroll bar's label (ft_scroll_label, in the locale's own words). That is a small
+//     cosmetic change, not a fix: it shows a scroll bar the page does not need. Every earlier text is
+//     unchanged. Any other page that starts to scroll fails the bar.
 // Anything else fails: a flagged text that is no resolver's output (an English value flagged by mistake
 // draws English), an unflagged text that changed, or a page that changed shape.
 //
@@ -25,7 +31,7 @@
 //         nothing to compare and the bar says so.)
 import { execFileSync } from "node:child_process";
 import { makeTablet, workingTree, ROOT } from "./tablet-harness.mjs";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 << 20 }).trim();
@@ -49,7 +55,14 @@ for (const [n, t] of [["base", before], ["head", after]]) if (t.loadErrors.lengt
 const CHROME = ["_drawHome", "_drawLock", "_drawStatusBar", "_drawRepairScreen", "_drawBatteryEmpty", "_drawProviderSelect", "_drawSignalToast", "_drawOfflineDataBanner", "_drawEditOverlay"];
 const locales = readdirSync(join(ROOT, "translations")).map((f) => f.match(/^translation_([a-z]{2})\.xml$/)).filter(Boolean).map((m) => m[1]).sort();
 const ids = [...new Set([...before.appIds(), ...after.appIds()])].sort();
-const failures = [], cutAfter = [], letterless = [], okMap = [];
+const failures = [], cutAfter = [], letterless = [], okMap = [], scrollBar = [];
+// Pages that now scroll into their own bottom pad because the travel is measured from the body (#239).
+const SCROLLS_NOW = new Set(["farm_stats"]);
+// the scroll bar's label in one locale, as translation_<loc>.xml has it ("scroll" when the file has none)
+const scrollLabel = (loc) => {
+  const m = readFileSync(join(ROOT, "translations", `translation_${loc}.xml`), "utf8").match(/<text name="ft_scroll_label" text="([^"]*)"/);
+  return m ? m[1] : "scroll";
+};
 let draws = 0, texts = 0, flagged = 0, removed = 0;
 for (const loc of locales) {
   before.setLocale(loc);
@@ -63,6 +76,7 @@ for (const loc of locales) {
     if ((b.error || "") !== (a.error || "")) { failures.push(`${loc} ${j.name}: the drawer stopped differently (before: ${b.error || "no error"}; after: ${a.error || "no error"})`); continue; }
     if (b.texts.length !== a.texts.length) {
       let i = 0; while (i < b.texts.length && b.texts[i] === a.texts[i]) i++;
+      if (SCROLLS_NOW.has(j.name) && a.texts.length === b.texts.length + 1 && i === b.texts.length && a.texts[i] === scrollLabel(loc)) { scrollBar.push(`${loc} ${j.name}`); continue; }
       failures.push(`${loc} ${j.name}: ${b.texts.length} texts before, ${a.texts.length} after; first difference at ${i}: ${JSON.stringify(b.texts[i])} -> ${JSON.stringify(a.texts[i])}`);
       continue;
     }
@@ -95,6 +109,7 @@ if (failures.length) {
 }
 for (const c of okMap.slice(0, 20)) console.log("  OK-MAP " + c);
 for (const c of cutAfter.slice(0, 40)) console.log("  CUT    " + c);
+if (scrollBar.length) console.log(`  SCROLL BAR ${scrollBar.length} draws: page(s) ${[...new Set(scrollBar.map((l) => l.slice(l.indexOf(" ") + 1)))].join(", ")} now scroll and draw the scroll label (every other text is as before)`);
 const shapes = [...new Set(letterless.map((l) => l.slice(l.indexOf(": ") + 2)))];
 if (letterless.length) console.log(`  LETTERLESS ${letterless.length}: ${shapes.join(", ")}`);
-console.log(`renderer-parity: PASS - every text drawn without the flag is as before (${okMap.length} "ok" -> "OK" from the removed map entry); every flagged change is a removed second translation (${removed}), a letterless text the old pass reshaped (${letterless.length}), or a name translated before its cut (${cutAfter.length})`);
+console.log(`renderer-parity: PASS - every text drawn without the flag is as before (${okMap.length} "ok" -> "OK" from the removed map entry); every flagged change is a removed second translation (${removed}), a letterless text the old pass reshaped (${letterless.length}), or a name translated before its cut (${cutAfter.length}); ${scrollBar.length} draw(s) add only the scroll bar's label`);
