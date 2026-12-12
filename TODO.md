@@ -58,6 +58,13 @@
 ## Blocked / waiting on
 - [!] Pocket Profile app (waits on: FS25_WorkerCosts built + stable, and the sprite art pipeline decision).
 
+## 2026-12-09: the mouse wheel reaches the last line of an app page (#239)
+
+- [x] `src/apps/SoilNutrientApp.lua`: the card height uses `_metricBarAdvance()`, the same value the bars advance by. `src/FarmTabletUI.lua`: `drawAppHeader` records `FT.LAYOUT.bodyStartY`, `_drawContent` clears it, `setContentHeight` measures the visible body from it down to the floor.
+- [~] Owed: the in-game check (one Soil card, wheel to the end, last plan line visible; several cards; one other long page), multiplayer.
+- [ ] Old workaround pads become blank space at the end of the page now that the travel is measured from the body: Settings (`SettingsApp.lua` +900), Updates (+120), `MarketDynamicsApp.lua`, Farm Stats (+28). They can be cut back in their own change.
+- [ ] The scroll bar's thumb size still divides by the whole inner box, not the body below the header.
+- [ ] Pages that draw a fixed strip under the header and measure their height from below it (Personnel and Irrigation Suite draw tab buttons; App Store, Settings and Updates start below a sub-header, not checked in detail) get part of the travel and stay short by the strip's height. They could pass their own start to `setContentHeight`. Not proved on a real page.
 ## 2026-12-09: the Soil app's URGENT and WATCH chips use Soil's 0 to 100 scale (#238)
 
 - [x] `src/apps/SoilNutrientApp.lua`: `_urgencyColor` and `_urgencyLabel` compare with `URGENCY_URGENT = 55` and `URGENCY_WATCH = 30`, not 0.55 and 0.30. No new string, no new key.
