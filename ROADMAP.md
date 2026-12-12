@@ -95,3 +95,8 @@
 - [x] In game (FS25 1.25.1.0, single player) with the draft Realistic-Farming/FS25_SoilFertilizer#1200: a planter-sown soybean sown and not up, emerged, mid growth, harvest-ready and cut, with wheat, green bean and bare-field controls; and both tablet builds with SoilFertilizer `development`, whose card draws were identical.
 - [~] Not proved: pea in game, multiplayer, a merged card in game, a combine harvest, languages other than English.
 - Needs Realistic-Farming/FS25_SoilFertilizer#1200 (a draft, for the release after 2.6.1.0).
+## 2026-12-09: the legacy weather forecast uses the game's season numbers (#236)
+
+- [x] Without Weather Guard, the forecast's rain chance and temperature now follow the season of the game. Before, each season used the row of the next one (spring the summer row, summer the autumn row, autumn the winter row) and winter used the default row (25 percent rain, mid temperature 15). Now spring gives 30 percent rain and a mid temperature of 12, summer 12 and 24, autumn 28 and 14, winter 35 and 2.
+- [x] Unit tests: 52 passed, 0 failed (new `FT-236-forecast_season_keys_test.lua`, 14 checks; 4 passed, 10 failed on the unchanged source). Mutation battery `mutate_ft236_forecast_season_keys.py`: 10 of 10 killed.
+- [~] Not proved: in game (no run of FS25 for this change), multiplayer. The season name shown on the lock screen and in the Farm Stats app (`getSeasonName`) counts from 0 as well and is not changed here.
