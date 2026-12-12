@@ -65,3 +65,10 @@
 - [~] In game and multiplayer not tested.
 - [ ] The help text of the REPAIR BUTTON says "instantly restore"; it does not say the repair now costs the engine's price. Not changed here (the help strings are in the translation files).
 - [ ] `FarmAdminApp.lua` REPAIR ALL still calls `setDamageAmount(0, true)` on each vehicle directly, with no event and no price. Whether it is meant to be a free admin action is a design question; not changed here.
+
+## 2026-12-09: the legacy weather forecast uses the game's season numbers (#236)
+
+- [x] `src/utils/DataProvider.lua` (`getWeather`, the projection used without Weather Guard): `SEASONAL_RAIN` and the seasonal mid temperature are keyed by `Season.SPRING` to `Season.WINTER` (1 to 4), not 0 to 3. A missing season keeps the spring row, as the old fallback 0 did.
+- [x] Tests: `tools/test/lua/FT-236-forecast_season_keys_test.lua` (14 checks, through the real `getWeather`), `tools/test/mutate_ft236_forecast_season_keys.py` (10 mutants, all killed). Suite 52 passed, 0 failed.
+- [~] In game and multiplayer not tested.
+- [ ] `FT_DataProvider:getSeasonName` still reads `SEASON_NAMES[seasonIdx + 1]`, so the game's season 1 (spring) shows as "Summer" on the lock screen and in Farm Stats. Same fault, other lines, not changed here.

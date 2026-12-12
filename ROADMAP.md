@@ -94,3 +94,9 @@
 - [x] The price is read from the farm that owns the vehicle, because the server charges that farm. While a sent repair is unanswered (5 s) the button is not drawn, so a second click cannot charge twice. With too little money the button shows the engine's not-enough-money message and sends nothing, as the base game's workshop screen does.
 - [x] Unit tests: new `FT-workshop_repair_engine_test.lua` (27 checks; 11 passed, 16 failed on the unchanged source). Mutation battery `mutate_ft_workshop_repair_engine.py`: 21 of 21 killed.
 - [~] Not proved: in game (the change is reached only from a click on the tablet screen, which the test harness cannot make), multiplayer.
+
+## 2026-12-09: the legacy weather forecast uses the game's season numbers (#236)
+
+- [x] Without Weather Guard, the forecast's rain chance and temperature now follow the season of the game. Before, each season used the row of the next one (spring the summer row, summer the autumn row, autumn the winter row) and winter used the default row (25 percent rain, mid temperature 15). Now spring gives 30 percent rain and a mid temperature of 12, summer 12 and 24, autumn 28 and 14, winter 35 and 2.
+- [x] Unit tests: 52 passed, 0 failed (new `FT-236-forecast_season_keys_test.lua`, 14 checks; 4 passed, 10 failed on the unchanged source). Mutation battery `mutate_ft236_forecast_season_keys.py`: 10 of 10 killed.
+- [~] Not proved: in game (no run of FS25 for this change), multiplayer. The season name shown on the lock screen and in the Farm Stats app (`getSeasonName`) counts from 0 as well and is not changed here.
