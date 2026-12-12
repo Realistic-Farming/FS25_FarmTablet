@@ -88,6 +88,11 @@
 - [x] `build.py` finds npm on Windows (`shutil.which`). It called npm by its bare name, which Python cannot launch on Windows (npm is `npm.cmd`), so a build without `tools/test/node_modules` stopped with WinError 2 before writing the zip. It also keeps `docs/` out of the zip: its Markdown was already excluded, but `docs/kingmods-description.txt` shipped, and nothing in the mod loads it.
 - Build tooling only, no in-game check (TESTING row 577). Found by a fleet sweep that built every mod once from development in a throwaway worktree, on Tyson's word of 2026-10-14.
 
+## 2026-12-09: the Soil app's URGENT and WATCH chips use Soil's 0 to 100 scale (#238)
+
+- [x] A field card's chip and left tick read Soil's `getFieldUrgency`, a score from 0 to 100, and compared it with 0.55 and 0.30. Nearly every field with any need drew URGENT and the red tick: only N short (about 12 of 100) read URGENT. The limits are now 55 (URGENT) and 30 (WATCH) on that scale, the same shares. The card order is unchanged.
+- [x] Tests: `tools/test/lua/FT-238_soil_urgency_scale_test.lua` (33 checks, 15 fail on development), battery `tools/test/mutate_ft_238_soil_urgency_scale.py` (10 of 10 killed). The Soil stand-in in `tools/test/renderer-literal-flag-check.mjs` gave 0.8 for the urgency; it now gives 80.
+- [~] Not proved: in game (the test is owed), multiplayer, a controller. No text changed, so no language is affected.
 ## 2026-12-09: the Worker Costs "Wages Accrued" total adds the farm's own wages (#237)
 
 - [x] The Worker Costs app shows the wages accrued this month for the farm of the player who holds the tablet. Before, the row added each value of Worker Costs' monthly table as a number. That table holds one table per farm and per worker, so the app raised a Lua error as soon as one wage was accrued.
