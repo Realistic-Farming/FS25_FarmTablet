@@ -93,3 +93,9 @@
 - [x] The Worker Costs app shows the wages accrued this month for the farm of the player who holds the tablet. Before, the row added each value of Worker Costs' monthly table as a number. That table holds one table per farm and per worker, so the app raised a Lua error as soon as one wage was accrued.
 - [x] Unit tests: 60 passed, 0 failed (new `FT-237-wages_accrued_total_test.lua`, 22 checks; 7 passed, 13 failed on the unchanged source, where the last group stops at the error and 2 checks do not run). Mutation battery `mutate_ft237_wages_accrued_total.py`: 10 of 10 killed.
 - [~] Not proved: in game (no run of FS25 for this change), multiplayer. On a client the table is empty, so the row shows 0 there; that was not changed. The Personnel and Financial Cockpit apps read the roster snapshot's `monthAccrued`, which is not per farm; not changed here.
+
+## 2026-12-09: the legacy weather forecast uses the game's season numbers (#236)
+
+- [x] Without Weather Guard, the forecast's rain chance and temperature now follow the season of the game. Before, each season used the row of the next one (spring the summer row, summer the autumn row, autumn the winter row) and winter used the default row (25 percent rain, mid temperature 15). Now spring gives 30 percent rain and a mid temperature of 12, summer 12 and 24, autumn 28 and 14, winter 35 and 2.
+- [x] Unit tests: 52 passed, 0 failed (new `FT-236-forecast_season_keys_test.lua`, 14 checks; 4 passed, 10 failed on the unchanged source). Mutation battery `mutate_ft236_forecast_season_keys.py`: 10 of 10 killed.
+- [~] Not proved: in game (no run of FS25 for this change), multiplayer. The season name shown on the lock screen and in the Farm Stats app (`getSeasonName`) counts from 0 as well and is not changed here.
