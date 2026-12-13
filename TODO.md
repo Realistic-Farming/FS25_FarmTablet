@@ -58,6 +58,35 @@
 ## Blocked / waiting on
 - [!] Pocket Profile app (waits on: FS25_WorkerCosts built + stable, and the sprite art pipeline decision).
 
+## 2026-12-12: the Workshop app's REPAIR VEHICLE button repairs through the engine
+
+- [x] `src/apps/WorkshopApp.lua` (REPAIR VEHICLE click): checks the vehicle's owner farm's money against `getRepairPrice()`, sends `WearableRepairEvent.new(vehicle, true)` to the server connection and hides the button for 5 s while the answer is out. The old direct writes and the `VehicleRepairEvent` branch are gone.
+- [x] Tests: `tools/test/lua/FT-workshop_repair_engine_test.lua` (27 checks, through the registered drawer and its onClick), `tools/test/mutate_ft_workshop_repair_engine.py` (21 mutants, all killed).
+- [~] In game and multiplayer not tested.
+- [ ] The help text of the REPAIR BUTTON says "instantly restore"; it does not say the repair now costs the engine's price. Not changed here (the help strings are in the translation files).
+- [ ] `FarmAdminApp.lua` REPAIR ALL still calls `setDamageAmount(0, true)` on each vehicle directly, with no event and no price. Whether it is meant to be a free admin action is a design question; not changed here.
+## Financial Cockpit history without StateLedger (2026-12-11)
+- [x] Own file `farm_tablet_financial_history.xml` (bar and 23 mutants).
+- [~] In game (owed): record a month, save, reload with StateLedger absent, and check the rows return.
+- [ ] Not part of this change: `FieldJobsApp` loads at source time when the mission may be nil, and `provider.xml` is global, not per save.
+## 2026-12-09: the mouse wheel reaches the last line of an app page (#239)
+
+- [x] `src/apps/SoilNutrientApp.lua`: the card height uses `_metricBarAdvance()`, the same value the bars advance by. `src/FarmTabletUI.lua`: `drawAppHeader` records `FT.LAYOUT.bodyStartY`, `_drawContent` clears it, `setContentHeight` measures the visible body from it down to the floor.
+- [~] Owed: the in-game check (one Soil card, wheel to the end, last plan line visible; several cards; one other long page), multiplayer.
+- [ ] Old workaround pads become blank space at the end of the page now that the travel is measured from the body: Settings (`SettingsApp.lua` +900), Updates (+120), `MarketDynamicsApp.lua`, Farm Stats (+28). They can be cut back in their own change.
+- [ ] The scroll bar's thumb size still divides by the whole inner box, not the body below the header.
+- [ ] Pages that draw a fixed strip under the header and measure their height from below it (Personnel and Irrigation Suite draw tab buttons; App Store, Settings and Updates start below a sub-header, not checked in detail) get part of the travel and stay short by the strip's height. They could pass their own start to `setContentHeight`. Not proved on a real page.
+## 2026-12-09: the Soil app's URGENT and WATCH chips use Soil's 0 to 100 scale (#238)
+
+- [x] `src/apps/SoilNutrientApp.lua`: `_urgencyColor` and `_urgencyLabel` compare with `URGENCY_URGENT = 55` and `URGENCY_WATCH = 30`, not 0.55 and 0.30. No new string, no new key.
+- [~] Owed: the in-game check (a field with a small need shows OK; one with a large need shows URGENT), multiplayer.
+## 2026-12-09: the Worker Costs "Wages Accrued" total adds the farm's own wages (#237)
+
+- [x] `src/apps/IncomeApp.lua` (Worker Costs drawer): the total reads `workerSystem.monthlyCosts[farmId]`, where `farmId` is `getPlayerFarmIdStrict()`, and adds the positive `amount` of each worker row. Worker Costs has no public getter for one farm's accrual (`_accrualByFarm` is private), so the app reads the table it documents.
+- [x] Tests: `tools/test/lua/FT-237-wages_accrued_total_test.lua` (22 checks, through the real drawer), `tools/test/mutate_ft237_wages_accrued_total.py` (10 mutants, all killed). Suite 60 passed, 0 failed.
+- [~] In game and multiplayer not tested.
+- [ ] `PersonnelApp.lua` and `FinancialCockpitApp.lua` show the roster snapshot's `monthAccrued`, which counts every farm. Not changed here.
+
 ## 2026-12-05: the Soil app gives no nitrogen advice while Soil says nitrogen is exempt (Realistic-Farming/FS25_SoilFertilizer#1192, #235)
 
 - [x] `src/apps/SoilNutrientApp.lua`: `_nitrogenSource`, no N plan row and a neutral untargeted N bar while exempt; new key `ft_soil_ppm` in all 26 files.
