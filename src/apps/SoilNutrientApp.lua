@@ -114,17 +114,21 @@ local function _barColor(ratio, invert)
     return FT.C.NEGATIVE
 end
 
+-- Soil's getFieldUrgency returns a score from 0 to 100, so the limits are on that scale (#238).
+local URGENCY_URGENT = 55
+local URGENCY_WATCH  = 30
+
 local function _urgencyColor(u)
     u = tonumber(u) or 0
-    if u >= 0.55 then return FT.C.NEGATIVE end
-    if u >= 0.30 then return FT.C.WARNING end
+    if u >= URGENCY_URGENT then return FT.C.NEGATIVE end
+    if u >= URGENCY_WATCH then return FT.C.WARNING end
     return FT.C.POSITIVE
 end
 
 local function _urgencyLabel(u)
     u = tonumber(u) or 0
-    if u >= 0.55 then return FT.l10n("ft_soilnut_urgent", "URGENT") end
-    if u >= 0.30 then return FT.l10n("ft_soilnut_watch", "WATCH") end
+    if u >= URGENCY_URGENT then return FT.l10n("ft_soilnut_urgent", "URGENT") end
+    if u >= URGENCY_WATCH then return FT.l10n("ft_soilnut_watch", "WATCH") end
     return FT.l10n("ft_soilnut_ok", "OK")
 end
 
@@ -402,6 +406,13 @@ local function _buildTreatments(info, SC, settings)
     return rows
 end
 
+--- How far one metric bar advances the cursor: the label-to-bar drop, the label's own rendered
+--- height (a screen fraction that follows the content-font scale) and the gap. The card's height is
+--- sized with this same value, so the card and the lines drawn in it agree at every font scale (#239).
+local function _metricBarAdvance()
+    return FT.py(14) + FT.FONT.SMALL * ((FT.LAYOUT and FT.LAYOUT.fontScale) or 1) + FT.py(6)
+end
+
 --- Label + value on one line; bar on the next. Returns new y (below bar).
 local function _drawMetricBar(self, x, y, cw, label, valueText, ratio, color)
     local rowTop = y
@@ -416,7 +427,7 @@ local function _drawMetricBar(self, x, y, cw, label, valueText, ratio, color)
     self.r:progressBar(x + FT.px(6), barY, barW, fill, 1.0, color)
     -- progressBar bottom is barY; height ~5px upward. Advance past it, reserving the next
     -- label's own rendered height so the gap holds at every content-font scale.
-    return barY - FT.FONT.SMALL * ((FT.LAYOUT and FT.LAYOUT.fontScale) or 1) - FT.py(6)
+    return rowTop - _metricBarAdvance()
 end
 
 --- [FT-LB] Live chord for a Soil action (BUILD 22:36 hint sweep). Prefers
@@ -817,7 +828,7 @@ FarmTabletUI:registerDrawer(FT.APP.SOIL_FERT, function(self)
 
         -- Size the card from real content so fields never paint over each other.
         local metricRows = (info ~= nil) and 8 or 0
-        local metricH = metricRows * FT.py(24)
+        local metricH = metricRows * _metricBarAdvance()
         local headerH = FT.py(40) -- title + chips on one band, ha under title
         local treatLineH = FT.py(15)
         local treatH = 0
