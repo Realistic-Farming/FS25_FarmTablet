@@ -117,8 +117,13 @@
 - [x] Unit tests: 60 passed, 0 failed (new `FT-237-wages_accrued_total_test.lua`, 22 checks; 7 passed, 13 failed on the unchanged source, where the last group stops at the error and 2 checks do not run). Mutation battery `mutate_ft237_wages_accrued_total.py`: 10 of 10 killed.
 - [~] Not proved: in game (no run of FS25 for this change), multiplayer. On a client the table is empty, so the row shows 0 there; that was not changed. The Personnel and Financial Cockpit apps read the roster snapshot's `monthAccrued`, which is not per farm; not changed here.
 
-## 2026-12-05: the Soil app gives no nitrogen advice while Soil says nitrogen is exempt (Realistic-Farming/FS25_SoilFertilizer#1192, #235)
+## 2026-12-10: the tablet forecast reads the Weather Guard day reads (Weather Guard #12)
 
+- [x] With a Weather Guard that has the day reads, each forecast row is the whole day: its largest rain scale, its rain hours, its high and low. Before, each row was one sampled moment of the day, so a 3-hour shower at 06:00 showed as a clear day when the sample fell on a dry slot. The temperature on a row is the day's high. A Weather Guard without the day reads gives the rows it gave before.
+- [x] Unit tests: 74 passed, 0 failed (new `FT-forecast-day_reads_test.lua`, 36 checks; 18 failed on the unchanged source). Mutation battery `mutate_ft_forecast_day_reads.py`: 15 of 15 killed.
+- [~] Not proved: multiplayer; a real forecast of days 1 to 5 (the in-game run forces one); snow and hail days. The screen draws no rain hours or low yet (needs new translated strings, a later change).
+
+## 2026-12-05: the Soil app gives no nitrogen advice while Soil says nitrogen is exempt (Realistic-Farming/FS25_SoilFertilizer#1192, #235)
 - [x] While `getFieldInfo().nitrogenExempt` is true (soybean or pea standing, as Soil Fertilizer judges it), the treatment plan has no N row and the N bar shows the soil reading alone, in a neutral colour, against no target. A merged card whose lead farmland is exempt takes its N figures from the first other member that is not exempt. The tablet keeps no crop list and no growth rule. With a Soil that publishes no such field, the card is as before.
 - [x] Tests: `tools/test/lua/FT-legume_no_n_advice_test.lua` (75 checks), battery `tools/test/mutate_ft_legume_no_n_advice.py` (26 of 26 killed).
 - [x] In game (FS25 1.25.1.0, single player) with the draft Realistic-Farming/FS25_SoilFertilizer#1200: a planter-sown soybean sown and not up, emerged, mid growth, harvest-ready and cut, with wheat, green bean and bare-field controls; and both tablet builds with SoilFertilizer `development`, whose card draws were identical.

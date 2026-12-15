@@ -87,8 +87,14 @@
 - [~] In game and multiplayer not tested.
 - [ ] `PersonnelApp.lua` and `FinancialCockpitApp.lua` show the roster snapshot's `monthAccrued`, which counts every farm. Not changed here.
 
-## 2026-12-05: the Soil app gives no nitrogen advice while Soil says nitrogen is exempt (Realistic-Farming/FS25_SoilFertilizer#1192, #235)
+## 2026-12-10: the tablet forecast reads the Weather Guard day reads (Weather Guard #12)
 
+- [x] `src/utils/DataProvider.lua` (`getWeather`, Weather Guard branch): rows come from `getForecastDayRain` and `getForecastDayTemperature` when Weather Guard publishes them; the row also carries `rainHours`, `coveredHours`, `tempHigh`, `tempLow`. Without them the code reads `getForecastRain` and `getForecastTemperature` as before.
+- [x] Tests: `tools/test/lua/FT-forecast-day_reads_test.lua` (36 checks, through the real `getWeather`), `tools/test/mutate_ft_forecast_day_reads.py` (15 mutants, all killed). Suite 74 passed, 0 failed.
+- [~] In game: 14 of 14 on a forced forecast with the Weather Guard PR build; multiplayer not tested.
+- [ ] `WeatherApp.lua` does not draw rain hours or the low yet (needs new strings in every language).
+
+## 2026-12-05: the Soil app gives no nitrogen advice while Soil says nitrogen is exempt (Realistic-Farming/FS25_SoilFertilizer#1192, #235)
 - [x] `src/apps/SoilNutrientApp.lua`: `_nitrogenSource`, no N plan row and a neutral untargeted N bar while exempt; new key `ft_soil_ppm` in all 26 files.
 - [~] Owed: pea in game, multiplayer (a client computes the flag from its own density maps), a merged card in game.
 - [ ] Merged cards: one member farmland stands for N and the card does not name it; its total covers that farmland only; the FERT chip, urgency and "Field report" line stay the lead's.

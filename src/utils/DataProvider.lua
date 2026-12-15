@@ -576,11 +576,38 @@ function FT_DataProvider:getWeather()
             if type(w.forecastHorizonDays) == "number" then
                 maxDays = math.max(1, math.min(5, math.floor(w.forecastHorizonDays)))
             end
+            -- Weather Guard with the day reads (getForecastDayRain / getForecastDayTemperature):
+            -- each row is the whole forecast day (its largest rain scale, its rain hours, its
+            -- high and low). An older Weather Guard has no day reads: each row is then one
+            -- sampled moment of that day, as before.
+            local hasDayReads = type(wg.getForecastDayRain) == "function"
+            local hasDayTemp  = type(wg.getForecastDayTemperature) == "function"
             for day = 1, maxDays do
-                local okR, rain = pcall(function() return wg:getForecastRain(day) end)
-                local okT, fTemp = pcall(function() return wg:getForecastTemperature(day) end)
-                if not okR or rain == nil then
+                local rain, fTemp, dayRain, dayTemp
+                if hasDayReads then
+                    local okR, r = pcall(function() return wg:getForecastDayRain(day) end)
+                    if okR and type(r) == "table" and type(r.rainScale) == "number" then
+                        dayRain = r
+                        rain = r.rainScale
+                    end
+                    if hasDayTemp then
+                        local okT, t = pcall(function() return wg:getForecastDayTemperature(day) end)
+                        if okT and type(t) == "table" then dayTemp = t end
+                    end
+                else
+                    local okR, r = pcall(function() return wg:getForecastRain(day) end)
+                    if okR then rain = r end
+                end
+                if rain == nil then
                     break -- honest horizon edge
+                end
+                -- One number per row on screen: the day's high. Where the day read has no high
+                -- (the engine does not cover that point of the day), the one-moment read stands in.
+                if dayTemp ~= nil and type(dayTemp.high) == "number" then
+                    fTemp = dayTemp.high
+                else
+                    local okT, t = pcall(function() return wg:getForecastTemperature(day) end)
+                    if okT then fTemp = t end
                 end
                 local rainN = tonumber(rain) or 0
                 local condKeyF, conditionF
@@ -588,15 +615,19 @@ function FT_DataProvider:getWeather()
                 elseif rainN > 0.05 then condKeyF, conditionF = "rain",  "Rainy"
                 else                     condKeyF, conditionF = "clear", "Clear"
                 end
-                -- getForecastRain returns rainfallScale: the INTENSITY of rain at
-                -- the sampled moment on that day, not a chance of rain. Publish it
-                -- as rainIntensity so no consumer can render it as a probability.
+                -- rainIntensity is the rain scale (the day's largest with the day reads, the
+                -- sampled moment's without them), not a chance of rain. Publish it as
+                -- rainIntensity so no consumer can render it as a probability.
                 fc[#fc + 1] = {
                     condition     = conditionF,
                     condKey       = condKeyF,
-                    temperature   = (okT and type(fTemp) == "number") and math.floor(fTemp + 0.5) or nil,
+                    temperature   = type(fTemp) == "number" and math.floor(fTemp + 0.5) or nil,
+                    tempHigh      = dayTemp and type(dayTemp.high) == "number" and dayTemp.high or nil,
+                    tempLow       = dayTemp and type(dayTemp.low) == "number" and dayTemp.low or nil,
                     rainIntensity = math.floor(math.max(0, math.min(1, rainN)) * 100),
                     rainScale     = rainN,
+                    rainHours     = dayRain and type(dayRain.rainHours) == "number" and dayRain.rainHours or nil,
+                    coveredHours  = dayRain and type(dayRain.coveredHours) == "number" and dayRain.coveredHours or nil,
                     source        = "weatherguard",
                 }
             end
