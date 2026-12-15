@@ -2842,6 +2842,7 @@
         <text name="ft_dairy_breed_waiting_server_hint" text="Palvelin ei ole vielä lähettänyt tämän tilan rotukirjausta. Navettakortit pysyvät piilossa siihen asti." />
         <text name="ft_dairy_breed_help_title" text="ROTUKIRJAUS" />
         <text name="ft_dairy_breed_help_body" text="Karja nyt laskee navetan lypsyeläimet.&#10;Maito säiliössä seuraa varastoitua maitoa sen tuottaneiden&#10;rotujen mukaan. Uusi karja vanhan maidon rinnalla on&#10;normaalia. Tuntematon maito on kirjausta vanhempaa tai&#10;tuli todistamatonta reittiä. Rotuja ei arvoteta tässä." />
+        <text name="ft_soil_ppm" text="%d ppm" />
         <text name="ft_soil_ppm_pair" text="%d / %d ppm" />
         <text name="ft_notes_help_todo_body" text="Pidä kirjaa tilan tehtävistä.&#10;&#10;Valitse tehtäväpohja ja pelto painikkeilla &lt; / &gt;,&#10;ja lisää tehtävä listaan painikkeella + Lisää tehtävä.&#10;Tehtävät tallentuvat automaattisesti tallennuskohtaisesti." />
         <text name="ft_notes_help_actions_body" text="Valmis - merkitse tehtävä tehdyksi (■)&#10;Kumoa - merkitse se taas avoimeksi (□)&#10;✕    - poista tehtävä kokonaan&#10;Tyhjennä valmiit - poista kaikki tehdyt tehtävät kerralla" />

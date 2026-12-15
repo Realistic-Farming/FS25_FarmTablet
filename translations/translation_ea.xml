@@ -2842,6 +2842,7 @@
         <text name="ft_dairy_breed_waiting_server_hint" text="El servidor aún no ha enviado los registros de razas de esta granja. Las tarjetas de establo quedan ocultas hasta entonces." />
         <text name="ft_dairy_breed_help_title" text="REGISTROS DE RAZAS" />
         <text name="ft_dairy_breed_help_body" text="Hato actual cuenta los animales lecheros del establo.&#10;Leche en tanque sigue la leche almacenada por las razas&#10;que la produjeron. Un hato nuevo junto a leche vieja es&#10;normal. La leche desconocida es anterior al registro o&#10;llegó por una vía no comprobada. Ninguna raza se califica aquí." />
+        <text name="ft_soil_ppm" text="%d ppm" />
         <text name="ft_soil_ppm_pair" text="%d / %d ppm" />
         <text name="ft_notes_help_todo_body" text="Lleva el control de las tareas de la granja.&#10;&#10;Elige una plantilla de tarea y un campo con &lt; / &gt;,&#10;y añádela a la lista con + Añadir tarea.&#10;Las tareas se guardan automáticamente por partida." />
         <text name="ft_notes_help_actions_body" text="Hecho - marca una tarea como completada (■)&#10;Deshacer - vuelve a marcarla pendiente (□)&#10;✕    - elimina la tarea por completo&#10;Borrar completadas - quita todas las tareas hechas a la vez" />

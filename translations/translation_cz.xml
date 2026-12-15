@@ -2842,6 +2842,7 @@
         <text name="ft_dairy_breed_waiting_server_hint" text="Server ještě neposlal záznamy plemen této farmy. Karty stájí zůstávají do té doby skryté." />
         <text name="ft_dairy_breed_help_title" text="ZÁZNAMY PLEMEN" />
         <text name="ft_dairy_breed_help_body" text="Stádo nyní počítá dojná zvířata ve stáji.&#10;Mléko v nádrži sleduje uskladněné mléko podle plemen,&#10;která ho dala. Nové stádo vedle starého mléka je normální.&#10;Neznámé mléko pochází z doby před záznamem nebo přišlo&#10;neprokázanou cestou. Žádné plemeno se zde nehodnotí." />
+        <text name="ft_soil_ppm" text="%d ppm" />
         <text name="ft_soil_ppm_pair" text="%d / %d ppm" />
         <text name="ft_notes_help_todo_body" text="Sleduj úkoly na farmě.&#10;&#10;Tlačítky &lt; / &gt; vyber šablonu úkolu a pole,&#10;pak ho tlačítkem + Přidat úkol přidej do seznamu.&#10;Úkoly se ukládají automaticky pro každou uloženou hru." />
         <text name="ft_notes_help_actions_body" text="Hotovo - označí úkol jako splněný (■)&#10;Zpět - označí ho znovu jako otevřený (□)&#10;✕    - úkol úplně odstraní&#10;Smazat hotové - odstraní naráz všechny splněné úkoly" />

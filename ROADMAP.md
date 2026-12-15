@@ -117,6 +117,13 @@
 - [x] Unit tests: 60 passed, 0 failed (new `FT-237-wages_accrued_total_test.lua`, 22 checks; 7 passed, 13 failed on the unchanged source, where the last group stops at the error and 2 checks do not run). Mutation battery `mutate_ft237_wages_accrued_total.py`: 10 of 10 killed.
 - [~] Not proved: in game (no run of FS25 for this change), multiplayer. On a client the table is empty, so the row shows 0 there; that was not changed. The Personnel and Financial Cockpit apps read the roster snapshot's `monthAccrued`, which is not per farm; not changed here.
 
+## 2026-12-05: the Soil app gives no nitrogen advice while Soil says nitrogen is exempt (Realistic-Farming/FS25_SoilFertilizer#1192, #235)
+
+- [x] While `getFieldInfo().nitrogenExempt` is true (soybean or pea standing, as Soil Fertilizer judges it), the treatment plan has no N row and the N bar shows the soil reading alone, in a neutral colour, against no target. A merged card whose lead farmland is exempt takes its N figures from the first other member that is not exempt. The tablet keeps no crop list and no growth rule. With a Soil that publishes no such field, the card is as before.
+- [x] Tests: `tools/test/lua/FT-legume_no_n_advice_test.lua` (75 checks), battery `tools/test/mutate_ft_legume_no_n_advice.py` (26 of 26 killed).
+- [x] In game (FS25 1.25.1.0, single player) with the draft Realistic-Farming/FS25_SoilFertilizer#1200: a planter-sown soybean sown and not up, emerged, mid growth, harvest-ready and cut, with wheat, green bean and bare-field controls; and both tablet builds with SoilFertilizer `development`, whose card draws were identical.
+- [~] Not proved: pea in game, multiplayer, a merged card in game, a combine harvest, languages other than English.
+- Needs Realistic-Farming/FS25_SoilFertilizer#1200 (a draft, for the release after 2.6.1.0).
 ## 2026-12-09: the legacy weather forecast uses the game's season numbers (#236)
 
 - [x] Without Weather Guard, the forecast's rain chance and temperature now follow the season of the game. Before, each season used the row of the next one (spring the summer row, summer the autumn row, autumn the winter row) and winter used the default row (25 percent rain, mid temperature 15). Now spring gives 30 percent rain and a mid temperature of 12, summer 12 and 24, autumn 28 and 14, winter 35 and 2.

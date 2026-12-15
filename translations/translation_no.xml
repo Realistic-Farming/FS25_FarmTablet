@@ -2842,6 +2842,7 @@
         <text name="ft_dairy_breed_waiting_server_hint" text="Serveren har ikke sendt raseregisteret for denne gården ennå. Fjøskortene forblir skjult til da." />
         <text name="ft_dairy_breed_help_title" text="RASEREGISTER" />
         <text name="ft_dairy_breed_help_body" text="Besetning nå teller melkedyrene i fjøset.&#10;Melk i tank følger den lagrede melken etter rasene som&#10;ga den. En ny besetning ved siden av gammel melk er&#10;normalt. Ukjent melk er fra før registeret eller kom en&#10;ubevist vei. Ingen rase vurderes her." />
+        <text name="ft_soil_ppm" text="%d ppm" />
         <text name="ft_soil_ppm_pair" text="%d / %d ppm" />
         <text name="ft_notes_help_todo_body" text="Hold oversikt over gårdens oppgaver.&#10;&#10;Velg en oppgavemal og et jorde med &lt; / &gt;,&#10;og legg den i listen med + Legg til oppgave.&#10;Oppgaver lagres automatisk for hvert lagret spill." />
         <text name="ft_notes_help_actions_body" text="Ferdig - merk en oppgave som fullført (■)&#10;Angre - merk den som åpen igjen (□)&#10;✕    - fjern oppgaven helt&#10;Fjern fullførte - fjern alle fullførte oppgaver på én gang" />

@@ -2842,6 +2842,7 @@
         <text name="ft_dairy_breed_waiting_server_hint" text="Le serveur n'a pas encore envoyé les registres de races de cette ferme. Les fiches d'étable restent masquées jusque-là." />
         <text name="ft_dairy_breed_help_title" text="REGISTRES DE RACES" />
         <text name="ft_dairy_breed_help_body" text="Troupeau actuel compte les animaux laitiers de l'étable.&#10;Lait au réservoir suit le lait stocké selon les races qui l'ont&#10;produit. Un nouveau troupeau à côté d'un lait ancien est&#10;normal. Le lait inconnu précède le registre ou est arrivé&#10;par un chemin non prouvé. Aucune race n'est notée ici." />
+        <text name="ft_soil_ppm" text="%d ppm" />
         <text name="ft_soil_ppm_pair" text="%d / %d ppm" />
         <text name="ft_notes_help_todo_body" text="Suivez les tâches de votre ferme.&#10;&#10;Choisissez un modèle de tâche et un champ avec &lt; / &gt;,&#10;puis ajoutez-la à la liste avec + Ajouter une tâche.&#10;Les tâches sont enregistrées automatiquement par sauvegarde." />
         <text name="ft_notes_help_actions_body" text="Fait - marquer une tâche comme terminée (■)&#10;Annuler - la remettre en attente (□)&#10;✕    - supprimer complètement la tâche&#10;Effacer les terminées - retirer toutes les tâches faites d'un coup" />

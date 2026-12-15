@@ -2843,6 +2843,7 @@
         <text name="ft_dairy_breed_waiting_server_hint" text="Der Server hat die Rassenaufzeichnung dieses Hofs noch nicht gesendet. Stallkarten bleiben bis dahin verborgen." />
         <text name="ft_dairy_breed_help_title" text="RASSENAUFZEICHNUNG" />
         <text name="ft_dairy_breed_help_body" text="Herde jetzt zählt die Milchtiere im Stall.&#10;Milch im Tank folgt der gelagerten Milch nach den&#10;Rassen, die sie erzeugt haben. Eine neue Herde neben&#10;alter Milch ist normal. Unbekannte Milch stammt von vor&#10;der Aufzeichnung oder kam auf unbelegtem Weg. Keine&#10;Rasse wird hier bewertet." />
+        <text name="ft_soil_ppm" text="%d ppm" />
         <text name="ft_soil_ppm_pair" text="%d / %d ppm" />
         <text name="ft_notes_help_todo_body" text="Behalte deine Hofaufgaben im Blick.&#10;&#10;Wähle mit &lt; / &gt; eine Aufgabenvorlage und ein Feld,&#10;dann nimm sie mit + Aufgabe hinzufügen in die Liste auf.&#10;Aufgaben werden pro Spielstand automatisch gespeichert." />
         <text name="ft_notes_help_actions_body" text="Erledigt - Aufgabe als erledigt markieren (■)&#10;Rückgängig - wieder als offen markieren (□)&#10;✕    - Aufgabe ganz entfernen&#10;Erledigte löschen - alle erledigten Aufgaben auf einmal entfernen" />
