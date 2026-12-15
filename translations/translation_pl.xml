@@ -2842,6 +2842,7 @@
         <text name="ft_dairy_breed_waiting_server_hint" text="Serwer nie przesłał jeszcze rejestru ras tej farmy. Karty obór pozostają do tego czasu ukryte." />
         <text name="ft_dairy_breed_help_title" text="REJESTR RAS" />
         <text name="ft_dairy_breed_help_body" text="Stado teraz liczy zwierzęta mleczne w oborze.&#10;Mleko w zbiorniku śledzi zmagazynowane mleko według ras,&#10;które je dały. Nowe stado obok starego mleka to normalne.&#10;Nieznane mleko pochodzi sprzed rejestru lub trafiło tu&#10;niepotwierdzoną drogą. Żadna rasa nie jest tu oceniana." />
+        <text name="ft_soil_ppm" text="%d ppm" />
         <text name="ft_soil_ppm_pair" text="%d / %d ppm" />
         <text name="ft_notes_help_todo_body" text="Śledź zadania w gospodarstwie.&#10;&#10;Wybierz szablon zadania i pole przyciskami &lt; / &gt;,&#10;a potem dodaj je do listy przyciskiem + Dodaj zadanie.&#10;Zadania zapisują się automatycznie dla każdego zapisu gry." />
         <text name="ft_notes_help_actions_body" text="Gotowe - oznacz zadanie jako wykonane (■)&#10;Cofnij - oznacz je znowu jako otwarte (□)&#10;✕    - usuń zadanie całkowicie&#10;Wyczyść ukończone - usuń naraz wszystkie wykonane zadania" />

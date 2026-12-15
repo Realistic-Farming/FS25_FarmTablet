@@ -2842,6 +2842,7 @@
         <text name="ft_dairy_breed_waiting_server_hint" text="Serverul nu a trimis încă registrele de rase ale acestei ferme. Fișele grajdurilor rămân ascunse până atunci." />
         <text name="ft_dairy_breed_help_title" text="REGISTRE DE RASE" />
         <text name="ft_dairy_breed_help_body" text="Turma acum numără animalele de lapte din grajd.&#10;Lapte în tanc urmărește laptele depozitat după rasele&#10;care l-au produs. O turmă nouă lângă lapte vechi este&#10;normal. Laptele necunoscut precede registrul sau a ajuns&#10;pe o cale nedovedită. Nicio rasă nu este evaluată aici." />
+        <text name="ft_soil_ppm" text="%d ppm" />
         <text name="ft_soil_ppm_pair" text="%d / %d ppm" />
         <text name="ft_notes_help_todo_body" text="Ține evidența sarcinilor fermei.&#10;&#10;Alege un șablon de sarcină și un câmp cu &lt; / &gt;,&#10;apoi adaug-o în listă cu + Adaugă sarcină.&#10;Sarcinile se salvează automat pentru fiecare salvare." />
         <text name="ft_notes_help_actions_body" text="Gata - marchează o sarcină ca terminată (■)&#10;Anulează - o marchează din nou ca deschisă (□)&#10;✕    - elimină complet sarcina&#10;Șterge finalizate - elimină deodată toate sarcinile gata" />
