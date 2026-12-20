@@ -2217,8 +2217,9 @@ function FarmTabletUI:forceCompleteRepair()
     end
 
     -- Client on a dedicated server: the fee can only be charged by the server.
-    -- Send the request; the server deducts and the broadcast confirm completes
-    -- the local repair (see FarmTabletForceRepairEvent).
+    -- Send the request; the server charges this player's own farm (the farm in the
+    -- message is ignored) and sends the confirm back to this client only, which
+    -- completes the local repair (see FarmTabletForceRepairEvent).
     if g_client ~= nil and g_client.getServerConnection ~= nil then
         local conn = g_client:getServerConnection()
         if conn ~= nil and conn.sendEvent ~= nil then
