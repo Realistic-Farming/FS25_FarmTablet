@@ -13,6 +13,23 @@ the repo's git history and README.
 
 ## [Unreleased]
 
+## [2.7.1.0] - 2026-12-21
+
+### Added
+- **Organic app: an AUDIT section.** It lists every organic field you own with its state, the days accrued against the days needed while it is transitioning, and its lifetime breaches, with one line for the whole farm.
+- **A Stock Guard app** appears on the tablet when Stock Guard is installed. It is a read-only view of your stock.
+- **Apps are grouped into domains** (such as Fields and Soil, Finance, and Livestock and Labor), and the App Store names an absent companion mod by the mod's own name.
+- **Soil app:** the field card names a machine whose AUTO is paused on unplanted ground.
+
+### Fixed
+- **Money and multiplayer:** a client on a multiplayer server can no longer make another farm pay for its tablet repair, and a repair confirmation no longer completes other players' repairs. The Personnel app no longer offers Hire, Fire, Pin, Unpin or Reroll to a player who lacks the farm's right to hire helpers.
+- **Financial Cockpit:** a predicted cash shortage shows in red, and the farm health heart reads Critical, even when the outlook is only a partial estimate. The monthly history is kept across a save and reload when StateLedger is not installed.
+- **Soil app:** a field with a small need no longer shows URGENT (OK below 30, WATCH from 30, URGENT from 55), and no nitrogen advice is given for a field whose nitrogen Soil Fertilizer marks as exempt (standing soybean or peas). The treatment plan scrolls to its last line with the mouse wheel at every text size.
+- **Weather:** without Weather Guard, each season now uses its own rain chance and temperature (before, every season used the next one's, and winter used neither). With Weather Guard, the forecast shows the whole day, its heaviest rain and its high temperature, so a short morning shower no longer shows as a clear day.
+- **Worker Costs app:** the Wages Accrued row shows the wages accrued this month for your own farm. Before, it raised a Lua error as soon as a wage was accrued. The roster hints name the key that is really bound to the roster (they said ALT+H, which was never a binding).
+- **Workshop app:** the REPAIR VEHICLE button repairs the vehicle's damage and charges the engine's repair price. It did not repair anything before.
+- Fast mouse-wheel scrolling no longer stutters, the Settings page most of all: the page redraws once per frame. Thanks to MarkusVII for the report and diagnosis.
+
 ## [2.7.0.0] - 2026-10-12
 
 > **This is not a final release.** It gives everyone, testers and players, new or returning, everything we have built so far, so nobody has to wait on an old version any longer. The Realistic Farming suite is far from done: we are still building and expanding every mod, and completing it could take months, possibly a year. Expect changes and rough edges along the way, and please report anything that looks wrong.
