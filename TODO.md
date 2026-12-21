@@ -113,3 +113,9 @@
 - [x] `src/apps/FinancialCockpitApp.lua` (`_outlookPresentation`): a shortfall above 0 and a negative minimum band "red" whatever the outlook status (OK or PARTIAL). A nonnegative PARTIAL estimate still bands "partial". The two branches that cannot print the amount are unchanged (`_moneyKnown` returns text for any finite number, so they are not reached).
 - [x] Tests: `tools/test/lua/FT-F130-shortage_band_test.lua` (26 checks), `tools/test/mutate_ft_f130_shortage_band.py` (10 mutants, all killed). Suite 352 passed, 0 failed.
 - [~] In game and multiplayer not tested.
+
+## 2026-12-21: the force repair fee is charged to the sender's own farm (#247)
+
+- [x] `src/events/FarmTabletForceRepairEvent.lua`: the server charges the farm of the sending connection, not the farm in the message, and sends the confirmation to that connection only. Bar `tools/test/lua/FT-247-force_repair_sender_farm_test.lua`, battery `tools/test/mutate_ft247_force_repair_sender_farm.py` (12 of 12 killed).
+- [~] In game and multiplayer not tested.
+- [ ] The server cannot see a client's tablet state, so repeated requests from one farm each charge that farm. A server-side limit would need the repair state on the server; not done here.
