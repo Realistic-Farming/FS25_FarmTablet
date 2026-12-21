@@ -108,3 +108,9 @@
 - [x] Tests: `tools/test/lua/FT-236-forecast_season_keys_test.lua` (14 checks, through the real `getWeather`), `tools/test/mutate_ft236_forecast_season_keys.py` (10 mutants, all killed). Suite 52 passed, 0 failed.
 - [~] In game and multiplayer not tested.
 - [ ] `FT_DataProvider:getSeasonName` still reads `SEASON_NAMES[seasonIdx + 1]`, so the game's season 1 (spring) shows as "Summer" on the lock screen and in Farm Stats. Same fault, other lines, not changed here.
+
+## 2026-12-21: the force repair fee is charged to the sender's own farm (#247)
+
+- [x] `src/events/FarmTabletForceRepairEvent.lua`: the server charges the farm of the sending connection, not the farm in the message, and sends the confirmation to that connection only. Bar `tools/test/lua/FT-247-force_repair_sender_farm_test.lua`, battery `tools/test/mutate_ft247_force_repair_sender_farm.py` (12 of 12 killed).
+- [~] In game and multiplayer not tested.
+- [ ] The server cannot see a client's tablet state, so repeated requests from one farm each charge that farm. A server-side limit would need the repair state on the server; not done here.
