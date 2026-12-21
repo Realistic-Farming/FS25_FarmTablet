@@ -906,8 +906,11 @@ local function _outlookPresentation(snap)
             if partial then return partialText, "partial", sleep end
             return unavailable, "neutral", sleep
         end
-        return FT.l10nFormat("ft_fc_outlook_shortfall", "Shortage %s", shown),
-            partial and "partial" or "red", sleep
+        -- A negative supported minimum is the shortage warning whatever the outlook status
+        -- (RSF-F130 W:35). PARTIAL only keeps a nonnegative estimate partial. IncomeMod marks the
+        -- outlook PARTIAL whenever an input is missing, so dampening a shortage here meant it never
+        -- banded red.
+        return FT.l10nFormat("ft_fc_outlook_shortfall", "Shortage %s", shown), "red", sleep
     end
     if o.minimum ~= nil and o.minimum < 0 then
         local shown = _moneyKnown(snap.data, o.minimum)
@@ -915,8 +918,7 @@ local function _outlookPresentation(snap)
             if partial then return partialText, "partial", sleep end
             return unavailable, "neutral", sleep
         end
-        return FT.l10nFormat("ft_fc_outlook_minimum", "Lowest cash %s", shown),
-            partial and "partial" or "red", sleep
+        return FT.l10nFormat("ft_fc_outlook_minimum", "Lowest cash %s", shown), "red", sleep
     end
     if partial then
         return partialText, "partial", sleep

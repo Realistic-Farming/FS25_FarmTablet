@@ -108,6 +108,11 @@
 - [x] Tests: `tools/test/lua/FT-236-forecast_season_keys_test.lua` (14 checks, through the real `getWeather`), `tools/test/mutate_ft236_forecast_season_keys.py` (10 mutants, all killed). Suite 52 passed, 0 failed.
 - [~] In game and multiplayer not tested.
 - [ ] `FT_DataProvider:getSeasonName` still reads `SEASON_NAMES[seasonIdx + 1]`, so the game's season 1 (spring) shows as "Summer" on the lock screen and in Farm Stats. Same fault, other lines, not changed here.
+## 2026-12-20: a predicted cash shortage bands red when the outlook is partial (RSF-F130)
+
+- [x] `src/apps/FinancialCockpitApp.lua` (`_outlookPresentation`): a shortfall above 0 and a negative minimum band "red" whatever the outlook status (OK or PARTIAL). A nonnegative PARTIAL estimate still bands "partial". The two branches that cannot print the amount are unchanged (`_moneyKnown` returns text for any finite number, so they are not reached).
+- [x] Tests: `tools/test/lua/FT-F130-shortage_band_test.lua` (26 checks), `tools/test/mutate_ft_f130_shortage_band.py` (10 mutants, all killed). Suite 352 passed, 0 failed.
+- [~] In game and multiplayer not tested.
 
 ## 2026-12-21: the force repair fee is charged to the sender's own farm (#247)
 
