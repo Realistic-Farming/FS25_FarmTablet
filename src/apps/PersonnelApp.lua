@@ -62,6 +62,18 @@ local function mgrRef()
     return g_currentMission and g_currentMission.workerCostsManager
 end
 
+-- Does the local player hold the farm's hire right? Worker Costs checks it on the server for hire, fire,
+-- assign, unassign and the pool refresh, and answers the same question here (localPlayerMayHire). A player
+-- without the right sees none of those buttons, and a click that still arrives does nothing. A Worker Costs
+-- without the call, or a call that fails, shows them: the server decides.
+local function mayHire()
+    local mgr = mgrRef()
+    if mgr == nil or type(mgr.localPlayerMayHire) ~= "function" then return true end
+    local ok, allowed = pcall(mgr.localPlayerMayHire, mgr)
+    if not ok then return true end
+    return allowed ~= false
+end
+
 -- ── Sort / filter cycles ──────────────────────────────────
 local SORT_ORDER   = { "level", "name", "hours", "status" }
 local SORT_LABEL   = { level = "Level", name = "Name", hours = "Hours", status = "Status" }
@@ -150,6 +162,7 @@ local function drawRoster(self, snap, bodyTop, AC)
     end
 
     local workers = sortedFilteredWorkers(snap, self._psSort, self._psFilter)
+    local mayManage = mayHire()
     local blockH  = FT.py(48)
     local smallW  = FT.px(52)
     local smallH  = FT.py(15)
@@ -170,15 +183,17 @@ local function drawRoster(self, snap, bodyTop, AC)
             local wName = w.name
             local wSev  = w.severance
 
-            -- Pin / Unpin
-            if w.pinned then
+            -- Pin / Unpin (not offered to a player without the farm's hire right)
+            if mayManage and w.pinned then
                 addBtn(self, pinX, y - FT.py(2), smallW, smallH, "UNPIN", FT.C.BTN_NEUTRAL, function()
+                    if not mayHire() then return end
                     local mgr = mgrRef()
                     if mgr then mgr:unassignWorker(uuid) end
                     self._psMsg = FT.l10nFormat("ft_personnel_msg_unpinned", "Unpinned %s", wName or FT.l10n("ft_personnel_worker_word", "worker"))
                 end)
-            else
+            elseif mayManage then
                 addBtn(self, pinX, y - FT.py(2), smallW, smallH, "PIN", FT.C.BTN_PRIMARY, function()
+                    if not mayHire() then return end
                     local mgr = mgrRef()
                     local veh = getCurrentVehicle()
                     if not veh then
@@ -196,20 +211,23 @@ local function drawRoster(self, snap, bodyTop, AC)
                 end)
             end
 
-            -- Fire (two-tap confirm)
+            -- Fire (two-tap confirm; not offered to a player without the farm's hire right)
             local confirming = (self._psConfirmFire == uuid)
-            addBtn(self, fireX, y - FT.py(2), smallW, smallH,
-                confirming and "SURE?" or "FIRE", FT.C.BTN_DANGER, function()
-                local mgr = mgrRef()
-                if confirming then
-                    if mgr then mgr:fireWorker(uuid) end
-                    self._psMsg = FT.l10nFormat("ft_personnel_msg_fired", "Fired %s (severance %s)", wName or FT.l10n("ft_personnel_worker_word", "worker"), money(wSev))
-                    self._psConfirmFire = nil
-                else
-                    self._psConfirmFire = uuid
-                    self._psMsg = FT.l10nFormat("ft_personnel_msg_confirm_fire", "Tap FIRE again to confirm - severance %s", money(wSev))
-                end
-            end)
+            if mayManage then
+                addBtn(self, fireX, y - FT.py(2), smallW, smallH,
+                    confirming and "SURE?" or "FIRE", FT.C.BTN_DANGER, function()
+                    if not mayHire() then return end
+                    local mgr = mgrRef()
+                    if confirming then
+                        if mgr then mgr:fireWorker(uuid) end
+                        self._psMsg = FT.l10nFormat("ft_personnel_msg_fired", "Fired %s (severance %s)", wName or FT.l10n("ft_personnel_worker_word", "worker"), money(wSev))
+                        self._psConfirmFire = nil
+                    else
+                        self._psConfirmFire = uuid
+                        self._psMsg = FT.l10nFormat("ft_personnel_msg_confirm_fire", "Tap FIRE again to confirm - severance %s", money(wSev))
+                    end
+                end)
+            end
 
             -- Line 2: metrics + effective rate
             local fatPct = math.floor((w.fatigue or 0) * 100)
@@ -239,14 +257,20 @@ local function drawHire(self, snap, bodyTop, AC)
     local function visTop(top) return top <= bodyTop and top >= minY end
     local function visBlock(top, h) return top <= bodyTop and (top - h) >= minY end
 
+    -- Hire and Reroll are not offered to a player without the farm's hire right.
+    local mayManage = mayHire()
+
     if visTop(y) then
         self.r:appText(x, y, FT.FONT.SMALL, "Recruitment pool", RenderText.ALIGN_LEFT, FT.C.TEXT_BRIGHT)
         local rW = FT.px(70)
-        addBtn(self, x + cw - rW, y - FT.py(2), rW, FT.py(16), "REROLL", FT.C.BTN_NEUTRAL, function()
-            local mgr = mgrRef()
-            if mgr then mgr:refreshRecruits() end
-            self._psMsg = FT.l10n("ft_personnel_msg_rerolled", "Recruitment pool rerolled")
-        end)
+        if mayManage then
+            addBtn(self, x + cw - rW, y - FT.py(2), rW, FT.py(16), "REROLL", FT.C.BTN_NEUTRAL, function()
+                if not mayHire() then return end
+                local mgr = mgrRef()
+                if mgr then mgr:refreshRecruits() end
+                self._psMsg = FT.l10n("ft_personnel_msg_rerolled", "Recruitment pool rerolled")
+            end)
+        end
     end
     y = y - FT.py(22)
 
@@ -276,11 +300,14 @@ local function drawHire(self, snap, bodyTop, AC)
             local slot     = r.slot
             local rName    = r.name
             local rCost    = r.hireCost
-            addBtn(self, x + cw - hireW, y - FT.py(2), hireW, hireH, "HIRE", FT.C.BTN_PRIMARY, function()
-                local mgr = mgrRef()
-                if mgr then mgr:hireWorker(slot) end
-                self._psMsg = FT.l10nFormat("ft_personnel_msg_hired", "Hired %s (signing %s)", rName or FT.l10n("ft_personnel_recruit_word", "recruit"), money(rCost))
-            end)
+            if mayManage then
+                addBtn(self, x + cw - hireW, y - FT.py(2), hireW, hireH, "HIRE", FT.C.BTN_PRIMARY, function()
+                    if not mayHire() then return end
+                    local mgr = mgrRef()
+                    if mgr then mgr:hireWorker(slot) end
+                    self._psMsg = FT.l10nFormat("ft_personnel_msg_hired", "Hired %s (signing %s)", rName or FT.l10n("ft_personnel_recruit_word", "recruit"), money(rCost))
+                end)
+            end
 
             self.r:appText(x, y - FT.py(15), FT.FONT.TINY,
                 FT.l10nFormat("ft_personnel_signing_cost_fmt", "Signing cost  %s", money(r.hireCost)), RenderText.ALIGN_LEFT, FT.C.TEXT_DIM, true)
