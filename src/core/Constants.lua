@@ -4,7 +4,7 @@
 -- =========================================================
 FT = FT or {}
 
-FT.VERSION = "2.7.0.0"   -- the fallback only: the tablet shows modDesc.xml's <version>, read just below
+FT.VERSION = "2.7.1.0"   -- the fallback only: the tablet shows modDesc.xml's <version>, read just below
 
 -- MAINTENANCE row 236: the version the tablet shows is the mod's own modDesc <version>. The engine reads
 -- it into its mod manager before it sources any of the mod's scripts (mods.lua:430 and :961,
