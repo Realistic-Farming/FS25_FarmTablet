@@ -119,3 +119,9 @@
 - [x] `src/events/FarmTabletForceRepairEvent.lua`: the server charges the farm of the sending connection, not the farm in the message, and sends the confirmation to that connection only. Bar `tools/test/lua/FT-247-force_repair_sender_farm_test.lua`, battery `tools/test/mutate_ft247_force_repair_sender_farm.py` (12 of 12 killed).
 - [~] In game and multiplayer not tested.
 - [ ] The server cannot see a client's tablet state, so repeated requests from one farm each charge that farm. A server-side limit would need the repair state on the server; not done here.
+
+## 2026-12-21: the Personnel app offers its roster controls only to a player with the farm's hire right
+
+- [x] `src/apps/PersonnelApp.lua`: `mayHire()` asks `mgr:localPlayerMayHire()`; PIN, UNPIN, FIRE, HIRE and REROLL are not drawn without the right and their handlers do nothing.
+- [x] Bar `tools/test/lua/FT-personnel_roster_hire_right_test.lua` (29 checks), battery `tools/test/mutate_ft_personnel_hire_right.py` (15 mutants, all killed).
+- [~] In game and multiplayer not tested.
