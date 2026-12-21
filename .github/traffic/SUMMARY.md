@@ -1,7 +1,7 @@
 # Repository Traffic Dashboard
 
-**Last updated:** 2026-12-14T12:56:09Z
-**Days tracked:** 177 | **Download snapshots:** 1079 (hourly)
+**Last updated:** 2026-12-21T12:41:29Z
+**Days tracked:** 178 | **Download snapshots:** 1100 (hourly)
 
 ---
 
@@ -11,10 +11,10 @@
 
 | Metric | 14-Day Total | Unique |
 |--------|-------------|--------|
-| Page Views | 265 | 144 |
-| Git Clones | 382 | 165 |
+| Page Views | 339 | 167 |
+| Git Clones | 407 | 182 |
 
-> **Engagement:** 1.8 pages per visitor (14-day avg)
+> **Engagement:** 2.0 pages per visitor (14-day avg)
 
 ---
 
@@ -30,9 +30,9 @@
 
 ![Conversion](charts/conversion.png)
 
-> **14-day conversion:** 1939 of 144 visitors cloned or downloaded (**1346.5%**)
+> **14-day conversion:** 1987 of 167 visitors cloned or downloaded (**1189.8%**)
 >
-> Unique cloners: 165 | Release downloads: 1774
+> Unique cloners: 182 | Release downloads: 1805
 
 ---
 
@@ -42,9 +42,9 @@
 
 | Channel | Count |
 |---------|-------|
-| Zip Downloads | 1774 |
-| Git Clones (14-day) | 382 |
-| **Total Acquisitions** | **2156** |
+| Zip Downloads | 1805 |
+| Git Clones (14-day) | 407 |
+| **Total Acquisitions** | **2212** |
 
 ---
 
@@ -54,15 +54,15 @@
 
 | Source | Views | Unique |
 |--------|-------|--------|
-| Google | 58 | 51 |
-| github.com | 44 | 39 |
-| Bing | 8 | 7 |
-| yandex.ru | 6 | 4 |
-| Yahoo | 4 | 4 |
-| realisticfarming.com | 4 | 4 |
+| Google | 73 | 60 |
+| github.com | 54 | 44 |
+| realisticfarming.com | 12 | 8 |
+| Bing | 10 | 8 |
+| chatgpt.com | 4 | 3 |
 | search.brave.com | 3 | 3 |
-| chatgpt.com | 2 | 2 |
-| kingmods.net | 1 | 1 |
+| Yahoo | 2 | 2 |
+| yandex.ru | 2 | 2 |
+| suche.t-online.de | 1 | 1 |
 
 ---
 
@@ -72,7 +72,7 @@
 
 | Metric | Current |
 |--------|---------|
-| Stars | 23 |
+| Stars | 24 |
 | Forks | 4 |
 | Watchers | 1 |
 
@@ -82,16 +82,16 @@
 
 | Page | Views | Unique |
 |------|-------|--------|
-| `/Realistic-Farming/FS25_FarmTablet` | 145 | 112 |
-| `/Realistic-Farming/FS25_FarmTablet/releases/tag/v2.7.0.0` | 40 | 29 |
-| `/Realistic-Farming/FS25_FarmTablet/releases` | 17 | 16 |
-| `/Realistic-Farming/FS25_FarmTablet/blob/main/.github/images/ft-home.png` | 9 | 8 |
+| `/Realistic-Farming/FS25_FarmTablet` | 189 | 131 |
+| `/Realistic-Farming/FS25_FarmTablet/releases/tag/v2.7.0.0` | 39 | 30 |
+| `/Realistic-Farming/FS25_FarmTablet/releases` | 37 | 28 |
+| `/Realistic-Farming/FS25_FarmTablet/blob/main/.github/images/ft-home.png` | 12 | 11 |
+| `/Realistic-Farming/FS25_FarmTablet/blob/main/.github/images/ft-lockscreen.png` | 8 | 8 |
 | `/Realistic-Farming/FS25_FarmTablet/blob/main/.github/images/ft-settings.png` | 7 | 7 |
-| `/Realistic-Farming/FS25_FarmTablet/blob/main/.github/images/ft-lockscreen.png` | 6 | 6 |
-| `/Realistic-Farming/FS25_FarmTablet/pull/234` | 6 | 4 |
-| `/Realistic-Farming/FS25_FarmTablet/pull/235` | 6 | 3 |
-| `/Realistic-Farming/FS25_FarmTablet/pulls` | 4 | 4 |
-| `/Realistic-Farming/FS25_FarmTablet/issues/77` | 3 | 3 |
+| `/Realistic-Farming/FS25_FarmTablet/pulls` | 5 | 5 |
+| `/Realistic-Farming/FS25_FarmTablet/blob/main/.github/images/ft-dashboard.png` | 4 | 4 |
+| `/Realistic-Farming/FS25_FarmTablet/blob/main/CLAUDE.md` | 3 | 3 |
+| `/Realistic-Farming/FS25_FarmTablet/blob/main/README.md` | 3 | 1 |
 
 ---
 
