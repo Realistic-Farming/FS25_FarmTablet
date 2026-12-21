@@ -13,6 +13,7 @@ local modDirectory = FarmTabletModDirectory
 local modName = FarmTabletModName
 
 -- Core
+source(modDirectory .. "src/utils/LiveKeyLabel.lua")
 source(modDirectory .. "src/core/Constants.lua")
 source(modDirectory .. "src/core/EventBus.lua")
 source(modDirectory .. "src/core/FarmTabletFocus.lua")
@@ -29,6 +30,7 @@ source(modDirectory .. "src/settings/SettingsUI.lua")
 
 -- Utils
 source(modDirectory .. "src/utils/UIHelper.lua")
+source(modDirectory .. "src/utils/LiveKeyLabel.lua")
 source(modDirectory .. "src/utils/InputHandler.lua")
 source(modDirectory .. "src/utils/FunctionHooks.lua")
 source(modDirectory .. "src/utils/Renderer.lua")
@@ -62,6 +64,7 @@ source(modDirectory .. "src/apps/ExcavatorApp.lua")
 source(modDirectory .. "src/apps/DiggingApp.lua")          -- legacy stub (id redirect)
 source(modDirectory .. "src/apps/BucketTrackerApp.lua")    -- legacy stub (id redirect)
 source(modDirectory .. "src/apps/StorageApp.lua")
+source(modDirectory .. "src/apps/StockGuardApp.lua")
 source(modDirectory .. "src/apps/IncomeApp.lua")
 source(modDirectory .. "src/apps/TaxApp.lua")
 source(modDirectory .. "src/apps/NPCFavorApp.lua")

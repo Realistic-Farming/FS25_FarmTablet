@@ -114,17 +114,21 @@ local function _barColor(ratio, invert)
     return FT.C.NEGATIVE
 end
 
+-- Soil's getFieldUrgency returns a score from 0 to 100, so the limits are on that scale (#238).
+local URGENCY_URGENT = 55
+local URGENCY_WATCH  = 30
+
 local function _urgencyColor(u)
     u = tonumber(u) or 0
-    if u >= 0.55 then return FT.C.NEGATIVE end
-    if u >= 0.30 then return FT.C.WARNING end
+    if u >= URGENCY_URGENT then return FT.C.NEGATIVE end
+    if u >= URGENCY_WATCH then return FT.C.WARNING end
     return FT.C.POSITIVE
 end
 
 local function _urgencyLabel(u)
     u = tonumber(u) or 0
-    if u >= 0.55 then return FT.l10n("ft_soilnut_urgent", "URGENT") end
-    if u >= 0.30 then return FT.l10n("ft_soilnut_watch", "WATCH") end
+    if u >= URGENCY_URGENT then return FT.l10n("ft_soilnut_urgent", "URGENT") end
+    if u >= URGENCY_WATCH then return FT.l10n("ft_soilnut_watch", "WATCH") end
     return FT.l10n("ft_soilnut_ok", "OK")
 end
 
@@ -175,10 +179,158 @@ local function _nutrientActionText(SC, currentVal, targetVal, rrMult, fieldArea,
     return table.concat(parts, "  ·  ")
 end
 
+-- SF-79 pH read. Never substitute 7.0. This app still calls getFieldInfo(fieldId) only.
+local function _finitePH(v)
+    local n = tonumber(v)
+    if n == nil then return nil end
+    if n ~= n then return nil end
+    if n == math.huge or n == -math.huge then return nil end
+    return n
+end
+
+local function _roundPH(n)
+    return math.floor((n * 10) + 0.5) / 10
+end
+
+--- mode, currentPh, lastKnown.
+--- currentPh is set only when it may drive the bar and lime/gypsum advice.
+--- lastKnown is a named previous figure. It never drives advice or the bar fill.
+local function _classifyPH(info)
+    if type(info) ~= "table" then
+        return "unavailable", nil, nil
+    end
+    local ph = _finitePH(info.pH)
+    local lastKnown = _finitePH(info.pHLastKnown)
+    if lastKnown ~= nil then
+        lastKnown = _roundPH(lastKnown)
+    end
+    local status = info.pHStatus
+    if status == nil then
+        if ph ~= nil then
+            return "legacy", ph, nil
+        end
+        return "unavailable", nil, lastKnown
+    end
+    if status == "FIELD_REPORT" and ph ~= nil then
+        return "field", ph, nil
+    end
+    if status == "LOCAL" and ph ~= nil then
+        return "local", ph, nil
+    end
+    if status == "APPROXIMATE" and ph ~= nil then
+        return "approx", ph, nil
+    end
+    if status == "STALE" then
+        return "stale", nil, lastKnown
+    end
+    return "unavailable", nil, lastKnown
+end
+
+local function _phAdvice(mode, ph)
+    if ph == nil then return nil, nil end
+    if mode ~= "legacy" and mode ~= "field" and mode ~= "local" and mode ~= "approx" then
+        return nil, nil
+    end
+    local rounded = _roundPH(ph)
+    local kind = nil
+    if rounded < 6.5 then
+        kind = "lime"
+    elseif rounded > 7.5 then
+        kind = "gypsum"
+    else
+        return nil, nil
+    end
+    if mode == "legacy" then
+        -- BOB-JOB-161: these two returned RAW English with no key and no FT.AUTO_L10N entry, so the
+        -- legacy path (pHStatus nil, which an older Soil Fertilizer build produces) drew English in
+        -- every locale. The exact strings are already the values of ft_soilnut_tr_lime and
+        -- ft_soilnut_tr_gypsum, present in all shipped locales, so they are drawn through those
+        -- existing keys. No new key, no runtime table, and the fallback text is unchanged.
+        if kind == "lime" then
+            return FT.l10n("ft_soilnut_tr_lime", "Apply LIME or LIQUID LIME to raise pH."), FT.C.NEGATIVE
+        end
+        return FT.l10n("ft_soilnut_tr_gypsum", "Apply GYPSUM to lower pH / improve structure."), FT.C.WARNING
+    end
+    if mode == "field" then
+        if kind == "lime" then
+            return FT.l10n("ft_soil_ph_lime_field",
+                "Field summary, not every patch. Apply LIME or LIQUID LIME to raise pH."), FT.C.NEGATIVE
+        end
+        return FT.l10n("ft_soil_ph_gypsum_field",
+            "Field summary, not every patch. Apply GYPSUM to lower pH / improve structure."), FT.C.WARNING
+    end
+    if mode == "local" then
+        if kind == "lime" then
+            return FT.l10n("ft_soil_ph_lime_local",
+                "Local sample. Apply LIME or LIQUID LIME to raise pH."), FT.C.NEGATIVE
+        end
+        return FT.l10n("ft_soil_ph_gypsum_local",
+            "Local sample. Apply GYPSUM to lower pH / improve structure."), FT.C.WARNING
+    end
+    if kind == "lime" then
+        return FT.l10n("ft_soil_ph_lime_approx",
+            "Approximate, not an exact local sample. Apply LIME or LIQUID LIME to raise pH."), FT.C.NEGATIVE
+    end
+    return FT.l10n("ft_soil_ph_gypsum_approx",
+        "Approximate, not an exact local sample. Apply GYPSUM to lower pH / improve structure."), FT.C.WARNING
+end
+
+local function _phBar(mode, ph, lastKnown, phOpt)
+    if ph ~= nil and (mode == "legacy" or mode == "field" or mode == "local" or mode == "approx") then
+        local ratio = 1.0 - math.min(1.0, math.abs(ph - phOpt) / 2.0)
+        local col = (ph >= 6.0 and ph <= 7.5) and FT.C.POSITIVE
+            or ((ph >= 5.5 and ph <= 8.0) and FT.C.WARNING or FT.C.NEGATIVE)
+        local text
+        if mode == "legacy" then
+            text = string.format("%.1f / %.1f", ph, phOpt)
+        elseif mode == "field" then
+            text = FT.l10nFormat("ft_soil_ph_field_value", "%.1f / %.1f field summary", ph, phOpt)
+        elseif mode == "local" then
+            text = FT.l10nFormat("ft_soil_ph_local_value", "%.1f / %.1f local sample", ph, phOpt)
+        else
+            text = FT.l10nFormat("ft_soil_ph_approx_value", "%.1f / %.1f approximate", ph, phOpt)
+        end
+        return text, ratio, col
+    end
+    local text
+    if mode == "stale" then
+        if lastKnown ~= nil then
+            text = FT.l10nFormat("ft_soil_ph_stale_last", "Stale. Last known %.1f", lastKnown)
+        else
+            text = FT.l10n("ft_soil_ph_stale", "Stale")
+        end
+    else
+        if lastKnown ~= nil then
+            text = FT.l10nFormat("ft_soil_ph_unavailable_last", "Unavailable. Last known %.1f", lastKnown)
+        else
+            text = FT.l10n("ft_soil_ph_unavailable", "Unavailable")
+        end
+    end
+    return text, 0, FT.C.MUTED
+end
+
+--- [SF-1192] The Soil answer the card judges nitrogen from, or nil when Soil says nitrogen is
+--- not needed (getFieldInfo().nitrogenExempt == true). The tablet keeps no crop list and no
+--- growth rule, so with a Soil that publishes no such field this is always the card's own info.
+--- A merged card whose lead farmland is exempt takes its N figures from the first other member
+--- that answers and is not exempt; it is exempt when no member is such.
+local function _nitrogenSource(soilSys, card)
+    local lead = card.info
+    if lead == nil or lead.nitrogenExempt ~= true then return lead end
+    for _, id in ipairs(card.memberIds or {}) do
+        if id ~= card.id then
+            local member = _pcall(function() return soilSys:getFieldInfo(id) end)
+            if member ~= nil and member.nitrogenExempt ~= true then return member end
+        end
+    end
+    return nil
+end
+
 --- Build TREATMENT rows mirroring SoilTreatmentDialog:_populateData.
 --- Disease uses discovery-gated shownDiseasePressure (nil = Unscouted).
 --- When SoilConstants is invisible from FT, still emit action text (no rates).
-local function _buildTreatments(info, SC, settings)
+--- nInfo (the card's _nitrogenSource): the N row is judged from it; nil gives no N row.
+local function _buildTreatments(info, SC, settings, nInfo)
     local rows = {}
     if info == nil then
         return { { label = "-", text = FT.l10n("ft_soilnut_tr_no_data", "No soil data"), color = FT.C.MUTED } }
@@ -195,7 +347,8 @@ local function _buildTreatments(info, SC, settings)
         rrMult = SC.DIFFICULTY.REPLENISHMENT_MULTIPLIERS[rrIdx] or 1.0
     end
     local ct = info.cropTargets
-    local targetN = (ct and ct.N and ct.N.opt) or (nT.fair or 50)
+    local nct = nInfo and nInfo.cropTargets
+    local targetN = (nct and nct.N and nct.N.opt) or (nT.fair or 50)
     local targetP = (ct and ct.P and ct.P.opt) or (pT.fair or 40)
     local targetK = (ct and ct.K and ct.K.opt) or (kT.fair or 40)
 
@@ -203,11 +356,12 @@ local function _buildTreatments(info, SC, settings)
         rows[#rows + 1] = { label = label, text = text, color = color }
     end
 
-    local ph = math.floor(((info.pH or 7.0) * 10) + 0.5) / 10
-    if ph < 6.5 then
-        add(FT.l10nAuto("pH"), FT.l10n("ft_soilnut_tr_lime", "Apply LIME or LIQUID LIME to raise pH."), FT.C.NEGATIVE)
-    elseif ph > 7.5 then
-        add(FT.l10nAuto("pH"), FT.l10n("ft_soilnut_tr_gypsum", "Apply GYPSUM to lower pH / improve structure."), FT.C.WARNING)
+    local phMode, phVal = _classifyPH(info)
+    local phText, phColor = _phAdvice(phMode, phVal)
+    if phText ~= nil then
+        add(FT.l10nAuto("pH"), phText, phColor)
+    elseif phMode == "stale" or phMode == "unavailable" then
+        add(FT.l10nAuto("pH"), FT.l10n("ft_soil_ph_advice_unavailable", "pH advice unavailable"), FT.C.MUTED)
     end
 
     local om = info.organicMatter or 3.5
@@ -218,13 +372,16 @@ local function _buildTreatments(info, SC, settings)
     end
 
     -- Match the bars above: treat against crop target (fallback = fair threshold).
-    local nVal = info.nitrogen and info.nitrogen.value or 0
+    local nVal = nInfo and nInfo.nitrogen and nInfo.nitrogen.value or 0
     local nNeed = targetN or (nT.fair or 50)
-    if nVal < nNeed * 0.60 then
-        add(FT.l10nAuto("N"), _nutrientActionText(SC, nVal, nNeed, rrMult, fieldArea,
+    local nArea = nInfo and nInfo.fieldArea or 1.0
+    if nInfo == nil then
+        -- no N row: Soil says nitrogen is not needed on this card now
+    elseif nVal < nNeed * 0.60 then
+        add(FT.l10nAuto("N"), _nutrientActionText(SC, nVal, nNeed, rrMult, nArea,
             { { "UREA", "N" }, { "UAN32", "N" } }, FT.l10n("ft_soilnut_tr_urea", "Apply UREA or UAN32")), FT.C.NEGATIVE)
     elseif nVal < nNeed then
-        add(FT.l10nAuto("N"), _nutrientActionText(SC, nVal, nNeed, rrMult, fieldArea,
+        add(FT.l10nAuto("N"), _nutrientActionText(SC, nVal, nNeed, rrMult, nArea,
             { { "AMS", "N" }, { "AN", "N" } }, FT.l10n("ft_soilnut_tr_ams", "Apply AMS or AN")), FT.C.WARNING)
     end
 
@@ -264,10 +421,18 @@ local function _buildTreatments(info, SC, settings)
         add(FT.l10n("ft_soilnut_disease", "Disease"), FT.l10n("ft_soilnut_tr_fungicide", "Apply FUNGICIDE immediately."), FT.C.NEGATIVE)
     end
 
-    if #rows == 0 then
+    -- Unknown or stale pH must not paint the green all-clear.
+    if #rows == 0 and phMode ~= "stale" and phMode ~= "unavailable" then
         add("-", FT.l10n("ft_soilnut_tr_all_clear", "All clear - no treatment needed."), FT.C.POSITIVE)
     end
     return rows
+end
+
+--- How far one metric bar advances the cursor: the label-to-bar drop, the label's own rendered
+--- height (a screen fraction that follows the content-font scale) and the gap. The card's height is
+--- sized with this same value, so the card and the lines drawn in it agree at every font scale (#239).
+local function _metricBarAdvance()
+    return FT.py(14) + FT.FONT.SMALL * ((FT.LAYOUT and FT.LAYOUT.fontScale) or 1) + FT.py(6)
 end
 
 --- Label + value on one line; bar on the next. Returns new y (below bar).
@@ -282,8 +447,9 @@ local function _drawMetricBar(self, x, y, cw, label, valueText, ratio, color)
     local barW = cw - FT.px(12)
     local fill = math.max(0, math.min(1, tonumber(ratio) or 0))
     self.r:progressBar(x + FT.px(6), barY, barW, fill, 1.0, color)
-    -- progressBar bottom is barY; height ~5px upward. Advance past it + gap.
-    return barY - FT.py(10)
+    -- progressBar bottom is barY; height ~5px upward. Advance past it, reserving the next
+    -- label's own rendered height so the gap holds at every content-font scale.
+    return rowTop - _metricBarAdvance()
 end
 
 --- [FT-LB] Live chord for a Soil action (BUILD 22:36 hint sweep). Prefers
@@ -292,21 +458,18 @@ end
 --- string when the action carries no binding. The help table below is rebuilt
 --- per draw, so a rebind shows the next time the page renders.
 local function _liveChord(actionName, default)
-    if RfLiveBinding ~= nil and RfLiveBinding.getChord ~= nil then
-        local c = RfLiveBinding.getChord(actionName)
-        if c then return c end
-    end
-    if g_inputDisplayManager ~= nil and InputAction ~= nil and InputAction[actionName] ~= nil then
-        local ok, help = pcall(function()
-            return g_inputDisplayManager:getControllerSymbolOverlays(InputAction[actionName], "", "", false)
-        end)
-        if ok and help and help.keys and #help.keys > 0 then
-            local parts = {}
-            for _, k in ipairs(help.keys) do parts[#parts + 1] = tostring(k) end
-            return table.concat(parts, "+")
+    -- ASH-150: LiveKeyLabel full-chord contract. `default` kept for call-site
+    -- signature only; never presented as live.
+    if LiveKeyLabel ~= nil and type(LiveKeyLabel.resolve) == "function" then
+        local label, kind = LiveKeyLabel.resolve(actionName)
+        if type(label) == "string" and label ~= "" then
+            return label
         end
     end
-    return default
+    if LiveKeyLabel ~= nil and type(LiveKeyLabel.unavailableText) == "function" then
+        return LiveKeyLabel.unavailableText()
+    end
+    return "unavailable"
 end
 
 local function _truncate(str, maxLen)
@@ -352,6 +515,7 @@ local TGT_NOTE = {
 local TGT_REASON = {
     UNSUPPORTED_CROP            = { key = "ft_soiltgt_r_unsupported_crop", fallback = "AUTO paused: no growing crop" },
     UNKNOWN_GROUND              = { key = "ft_soiltgt_r_unavailable",      fallback = "AUTO paused: target unavailable" },
+    BARE_GROUND                 = { key = "ft_soiltgt_r_bare_ground",      fallback = "AUTO paused: unplanted ground" },
     OUTSIDE_MAP                 = { key = "ft_soiltgt_r_unavailable",      fallback = "AUTO paused: target unavailable" },
     MIXED_CROP                  = { key = "ft_soiltgt_r_mixed_crop",       fallback = "AUTO paused: crop boundary" },
     MIXED_FIELD                 = { key = "ft_soiltgt_r_mixed_field",      fallback = "AUTO paused: field boundary" },
@@ -659,6 +823,7 @@ FarmTabletUI:registerDrawer(FT.APP.SOIL_FERT, function(self)
                 info = info,
                 urgency = tonumber(urgency) or 0,
             }
+            card.nInfo = _nitrogenSource(soilSys, card)
             -- Optional depth: a fault here never takes the card down (it draws as today).
             if info ~= nil then
                 local okT, tgt = pcall(_targetBlock, soilSys, card, here, live)
@@ -682,11 +847,11 @@ FarmTabletUI:registerDrawer(FT.APP.SOIL_FERT, function(self)
         local pad = FT.px(8)
         local innerX = x + pad
         local innerW = cw - pad * 2
-        local treats = (info ~= nil) and _buildTreatments(info, SC, settings) or {}
+        local treats = (info ~= nil) and _buildTreatments(info, SC, settings, card.nInfo) or {}
 
         -- Size the card from real content so fields never paint over each other.
         local metricRows = (info ~= nil) and 8 or 0
-        local metricH = metricRows * FT.py(24)
+        local metricH = metricRows * _metricBarAdvance()
         local headerH = FT.py(40) -- title + chips on one band, ha under title
         local treatLineH = FT.py(15)
         local treatH = 0
@@ -751,7 +916,9 @@ FarmTabletUI:registerDrawer(FT.APP.SOIL_FERT, function(self)
         else
             local ct = info.cropTargets
             local thresh = (SC and SC.STATUS_THRESHOLDS) or {}
-            local tN = (ct and ct.N and ct.N.opt) or ((thresh.nitrogen and thresh.nitrogen.fair) or 50)
+            local nInfo = card.nInfo
+            local nct = nInfo and nInfo.cropTargets
+            local tN = (nct and nct.N and nct.N.opt) or ((thresh.nitrogen and thresh.nitrogen.fair) or 50)
             local tP = (ct and ct.P and ct.P.opt) or ((thresh.phosphorus and thresh.phosphorus.fair) or 40)
             local tK = (ct and ct.K and ct.K.opt) or ((thresh.potassium and thresh.potassium.fair) or 40)
 
@@ -759,12 +926,21 @@ FarmTabletUI:registerDrawer(FT.APP.SOIL_FERT, function(self)
                 return math.floor((tonumber(v) or 0) * (factor or 1) + 0.5)
             end
 
-            local nVal = info.nitrogen and info.nitrogen.value or 0
+            local nShown = nInfo or info
+            local nVal = nShown.nitrogen and nShown.nitrogen.value or 0
             local pVal = info.phosphorus and info.phosphorus.value or 0
             local kVal = info.potassium and info.potassium.value or 0
-            y = _drawMetricBar(self, innerX, y, innerW, FT.l10nAuto("N"),
-                FT.l10nFormat("ft_soil_ppm_pair", "%d / %d ppm", ppmVal(nVal, ppm.N), ppmVal(tN, ppm.N)),
-                nVal / math.max(tN, 1), _statusColor(info.nitrogen and info.nitrogen.status))
+            -- Exempt card: the soil reading alone, on the 0-100 soil scale, against no target, in
+            -- a neutral colour whatever the status word.
+            local nText, nRatio, nColor
+            if nInfo == nil then
+                nText = FT.l10nFormat("ft_soil_ppm", "%d ppm", ppmVal(nVal, ppm.N))
+                nRatio, nColor = nVal / 100, FT.C.TEXT_DIM
+            else
+                nText = FT.l10nFormat("ft_soil_ppm_pair", "%d / %d ppm", ppmVal(nVal, ppm.N), ppmVal(tN, ppm.N))
+                nRatio, nColor = nVal / math.max(tN, 1), _statusColor(nInfo.nitrogen and nInfo.nitrogen.status)
+            end
+            y = _drawMetricBar(self, innerX, y, innerW, FT.l10nAuto("N"), nText, nRatio, nColor)
             y = _drawMetricBar(self, innerX, y, innerW, FT.l10nAuto("P"),
                 FT.l10nFormat("ft_soil_ppm_pair", "%d / %d ppm", ppmVal(pVal, ppm.P), ppmVal(tP, ppm.P)),
                 pVal / math.max(tP, 1), _statusColor(info.phosphorus and info.phosphorus.status))
@@ -772,12 +948,10 @@ FarmTabletUI:registerDrawer(FT.APP.SOIL_FERT, function(self)
                 FT.l10nFormat("ft_soil_ppm_pair", "%d / %d ppm", ppmVal(kVal, ppm.K), ppmVal(tK, ppm.K)),
                 kVal / math.max(tK, 1), _statusColor(info.potassium and info.potassium.status))
 
-            local ph = info.pH or 7.0
-            local phRatio = 1.0 - math.min(1.0, math.abs(ph - phOpt) / 2.0)
-            local phCol = (ph >= 6.0 and ph <= 7.5) and FT.C.POSITIVE
-                or ((ph >= 5.5 and ph <= 8.0) and FT.C.WARNING or FT.C.NEGATIVE)
+            local phMode, phVal, phLast = _classifyPH(info)
+            local phText, phRatio, phCol = _phBar(phMode, phVal, phLast, phOpt)
             y = _drawMetricBar(self, innerX, y, innerW, FT.l10nAuto("pH"),
-                string.format("%.1f / %.1f", ph, phOpt), phRatio, phCol)
+                phText, phRatio, phCol)
 
             local om = info.organicMatter or 0
             local omCol = (om >= 3.5) and FT.C.POSITIVE or ((om >= 3.0) and FT.C.WARNING or FT.C.NEGATIVE)
@@ -835,10 +1009,14 @@ FarmTabletUI:registerDrawer(FT.APP.SOIL_FERT, function(self)
                         RenderText.ALIGN_LEFT, row.color or FT.C.TEXT_DIM, true)
                     y = y - treatLineH
                     local products = _splitProducts(row.text)
+                    local bodyColor = FT.C.TEXT_NORMAL
+                    if row.label == "pH" and row.color == FT.C.MUTED then
+                        bodyColor = FT.C.MUTED
+                    end
                     for _, part in ipairs(products) do
                         -- Full rate strings (no 42-char truncate) — one product per line.
                         self.r:appText(innerX + FT.px(12), y, FT.FONT.SMALL, part,
-                            RenderText.ALIGN_LEFT, FT.C.TEXT_NORMAL, true)
+                            RenderText.ALIGN_LEFT, bodyColor, true)
                         y = y - treatLineH
                     end
                 end

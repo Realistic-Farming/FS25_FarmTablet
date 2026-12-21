@@ -1485,7 +1485,7 @@
         <text name="ft_auto_no_vehicle" text="Ingen kjøretøy" />
         <text name="ft_auto_no_vehicles_owned" text="No vehicles owned." />
         <text name="ft_auto_no_vehicles_within_35_m" text="Ingen kjøretøy innenfor 35 m." />
-        <text name="ft_auto_no_workers_yet_hire_from_the_roster_panel_alt_h" text="Ingen arbeidere ennå. Ansett fra lagpanelet (ALT+H)." />
+        <text name="ft_auto_no_workers_yet_hire_from_the_roster_panel_alt_h" text="Ingen arbeidere ennå. Ansett fra lagpanelet (%s)." />
         <text name="ft_auto_no_workers_yet_open_the_hire_tab_to_recruit" text="Ingen arbeidere ennå. Åpne fanen ANSETT for å rekruttere." />
         <text name="ft_auto_no_workshop_found_on_this_farm_repairs_disabled" text="Ikke noe verksted på denne gården  (reparasjoner slått av)" />
         <text name="ft_auto_none" text="ingen" />
@@ -2223,7 +2223,7 @@
         <text name="ft_auto_worker_wages_and_cost_breakdown" text="Arbeiderlønn og kostnadsoversikt" />
         <text name="ft_auto_workers" text="Arbeidere" />
         <text name="ft_auto_workers_and_month_to_date_costs" text="workers, and month-to-date costs.&#10;" />
-        <text name="ft_auto_workers_from_the_in_game_roster_panel_alt_h" text="workers from the in-game roster panel (ALT+H)&#10;" />
+        <text name="ft_auto_workers_from_the_in_game_roster_panel_alt_h" text="workers from the in-game roster panel (%s)&#10;" />
         <text name="ft_auto_working" text="I arbeid" />
         <text name="ft_auto_working_2" text="working" />
         <text name="ft_auto_working_now" text="Jobber nå" />
@@ -2842,6 +2842,7 @@
         <text name="ft_dairy_breed_waiting_server_hint" text="Serveren har ikke sendt raseregisteret for denne gården ennå. Fjøskortene forblir skjult til da." />
         <text name="ft_dairy_breed_help_title" text="RASEREGISTER" />
         <text name="ft_dairy_breed_help_body" text="Besetning nå teller melkedyrene i fjøset.&#10;Melk i tank følger den lagrede melken etter rasene som&#10;ga den. En ny besetning ved siden av gammel melk er&#10;normalt. Ukjent melk er fra før registeret eller kom en&#10;ubevist vei. Ingen rase vurderes her." />
+        <text name="ft_soil_ppm" text="%d ppm" />
         <text name="ft_soil_ppm_pair" text="%d / %d ppm" />
         <text name="ft_notes_help_todo_body" text="Hold oversikt over gårdens oppgaver.&#10;&#10;Velg en oppgavemal og et jorde med &lt; / &gt;,&#10;og legg den i listen med + Legg til oppgave.&#10;Oppgaver lagres automatisk for hvert lagret spill." />
         <text name="ft_notes_help_actions_body" text="Ferdig - merk en oppgave som fullført (■)&#10;Angre - merk den som åpen igjen (□)&#10;✕    - fjern oppgaven helt&#10;Fjern fullførte - fjern alle fullførte oppgaver på én gang" />
@@ -2875,6 +2876,8 @@
         <text name="ft_organic_help_cert_body" text="Status per jorde: konvensjonell, under omlegging eller&#10;sertifisert, pluss nedtellingen for omleggingen. MELD PÅ /&#10;MELD AV spør Soil Fertilizer (der bare for admins)." />
         <text name="ft_organic_practices" text="DYRKINGSPRAKSIS" />
         <text name="ft_organic_help_practices_body" text="Råd om fangvekster og vekstskifte for økologisk drift,&#10;fra de samme jorddataene som Soil Fertilizer-appen." />
+        <text name="ft_organic_audit" text="REVISJON" />
+        <text name="ft_organic_help_audit_body" text="Oversikt for hele gården: status, dager til&#10;sertifisering og brudd for hele tiden, for hvert&#10;eget jorde. Kun visning; ingen nye data." />
         <text name="ft_organic_help_later_title" text="KOMMER SENERE" />
         <text name="ft_organic_help_later_body" text="Kompost, økologisk fôr og markedspremie forblir&#10;plassholdere til de simuleringene tilbyr lesing." />
         <text name="ft_organic_subtitle" text="Forvaltning" />
@@ -2914,6 +2917,9 @@
         <text name="ft_organic_no_fields" text="Ingen egne jorder." />
         <text name="ft_organic_storage_fraction" text="Økologisk andel på lager" />
         <text name="ft_organic_sale_premium" text="Salgspremie: MDM-avtale venter" />
+        <text name="ft_organic_audit_na" text="Økologisk revisjon er ikke tilgjengelig i denne Soil-versjonen." />
+        <text name="ft_organic_audit_rollup_fmt" text="%d av %d økologiske jorder er nå sertifisert, %d brudd totalt på gården" />
+        <text name="ft_organic_audit_certified_detail" text="Fullt sertifisert" />
         <text name="ft_organic_market" text="MARKED" />
         <text name="ft_organic_market_na" text="ikke tilgjengelig - venter på økopremie / MDM-avtale" />
         <text name="ft_soilnut_urgent" text="HASTER" />
@@ -2978,6 +2984,7 @@
         <text name="ft_soiltgt_local" text="Her, celler på %s m: N %s, P %s, K %s" />
         <text name="ft_soiltgt_local_none" text="Her: ingen jordmåling" />
         <text name="ft_soiltgt_r_unsupported_crop" text="AUTO på pause: ingen voksende avling" />
+        <text name="ft_soiltgt_r_bare_ground" text="AUTO på pause: usådd jord" />
         <text name="ft_soiltgt_r_unavailable" text="AUTO på pause: mål ikke tilgjengelig" />
         <text name="ft_soiltgt_r_mixed_crop" text="AUTO på pause: avlingsgrense" />
         <text name="ft_soiltgt_r_mixed_field" text="AUTO på pause: jordegrense" />
@@ -3035,7 +3042,7 @@
         <text name="ft_wrk_help_wage_body" text="Setter timelønnen for ansatte arbeidere.&#10;Nivåene Lav / Middels / Høy stilles inn i&#10;Worker Costs-moddens innstillinger." />
         <text name="ft_wrk_help_mode_body" text="Styrer hvordan lønn beregnes:&#10;Per time = belastes hver spilltime.&#10;Per hektar = belastes etter bearbeidet areal, gjøres opp ved midnatt." />
         <text name="ft_wrk_help_month_body" text="Samlet lønn opparbeidet denne måneden.&#10;Nullstilles når månedslønnen er betalt." />
-        <text name="ft_wrk_help_roster_body" text="De ansatte arbeiderne dine med nivå&#10;(Nybegynner / Erfaren / Mester), timer totalt,&#10;fullførte oppdrag og nåværende tretthetslinje.&#10;Denne visningen er skrivebeskyttet: ansett, si opp og tildel&#10;arbeidere fra lagpanelet i spillet (ALT+H)&#10;eller med WorkerCosts sine konsollkommandoer." />
+        <text name="ft_wrk_help_roster_body" text="De ansatte arbeiderne dine med nivå&#10;(Nybegynner / Erfaren / Mester), timer totalt,&#10;fullførte oppdrag og nåværende tretthetslinje.&#10;Denne visningen er skrivebeskyttet: ansett, si opp og tildel&#10;arbeidere fra lagpanelet i spillet (%s)&#10;eller med WorkerCosts sine konsollkommandoer." />
         <text name="ft_wrk_prostaff_fmt" text="PRO-STAFF  (%d)" />
         <text name="ft_wrk_roster_host" text="Laget styres av verten: synkroniseres snart." />
         <text name="ft_wrk_levels_fmt" text="%dN / %dE / %dM" />

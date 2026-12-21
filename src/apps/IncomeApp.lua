@@ -20,6 +20,21 @@
 -- (Settings:getPayModeName), TaxMod's rate id (settings.taxRate), WorkerCosts' wage level and cost mode
 -- (Settings:getWageLevelName / getCostModeName) and its roster's level and status (getRosterSnapshot).
 -- Each known word reaches the tablet's key here; a word this table does not know keeps the map's pass.
+-- The roster chord is read live from WC_OPEN_ROSTER rather than printed as a
+-- literal. The old "ALT+H" was never a real binding: WorkerCosts shipped that
+-- action with no <binding> at all, so the hint named a key that did nothing in
+-- every language. LiveKeyLabel resolves through g_inputBinding:getActionByName,
+-- and InputAction is one global namespace, so this works cross-mod when
+-- WorkerCosts is loaded and returns the helper's own truthful status text when it
+-- is not. Never hardcode the new default either; the player can rebind it.
+local function _rosterChord()
+    if LiveKeyLabel ~= nil and LiveKeyLabel.get ~= nil then
+        local c = LiveKeyLabel.get("WC_OPEN_ROSTER")
+        if type(c) == "string" and c ~= "" then return c end
+    end
+    return FT.l10n("ft_wrk_roster_key_unknown", "Options > Controls")
+end
+
 local COMPANION_WORD = {
     ["Hourly"]          = function() return FT.l10n("ft_companion_hourly", "Hourly") end,
     ["Daily"]           = function() return FT.l10n("ft_companion_daily", "Daily") end,
@@ -388,8 +403,7 @@ FarmTabletUI:registerDrawer(FT.APP.NPC_FAVOR, function(self)
         FT.l10nFormat("ft_npc_town_rep_fmt", "Town Reputation: %s", repLabel), RenderText.ALIGN_LEFT, repColor, true)
     self.r:appText(x + cw, y - FT.py(18), FT.FONT.SMALL,
         tostring(math.floor(townRep)) .. " / 100", RenderText.ALIGN_RIGHT, FT.C.TEXT_DIM, true)
-    y = y - FT.py(26)
-    y = y + FT.py(FT.SP.ROW) - FT.py(8)
+    y = y - FT.py(30)
     y = self:drawBar(y, townRep, 100, repColor)
     y = y - FT.py(8)
 
@@ -455,12 +469,15 @@ FarmTabletUI:registerDrawer(FT.APP.NPC_FAVOR, function(self)
                 "No NPCs spawned yet.", RenderText.ALIGN_LEFT, FT.C.TEXT_DIM)
         else
             for _, r in ipairs(live) do
-                if y <= minY + FT.py(16) then break end
+                -- No break: see #81. Breaking here zeroes the scroll range, which is
+                -- what hid rows 9..11 and the scrollbar with them. Off-screen rows cost
+                -- arithmetic and are dropped by the renderer's own cull.
                 local rel      = math.floor(math.min(math.max(r.trust, 0), 100))
                 local relColor = rel >= 70 and FT.C.POSITIVE or rel >= 40 and FT.C.WARNING or FT.C.NEGATIVE
                 local relLabel = rel >= 70 and FT.l10n("ft_auto_friend", "Friend")
                               or rel >= 40 and FT.l10n("ft_auto_neutral", "Neutral") or FT.l10n("ft_npc_rel_cold", "Cold")
                 local nm       = tostring(r.name or "Unknown")
+                nm = nm:match("^[^,]+") or nm
                 if FT.utf8Len(nm) > 16 then nm = FT.utf8Sub(nm, 14) .. ">" end
                 self.r:appText(x, y, FT.FONT.SMALL,
                     nm .. "  [" .. npcRoleWord(r.roleLabel or "?") .. "]", RenderText.ALIGN_LEFT, FT.C.TEXT_NORMAL, true)
@@ -472,8 +489,11 @@ FarmTabletUI:registerDrawer(FT.APP.NPC_FAVOR, function(self)
                 y = y - FT.py(4)
             end
             for _, r in ipairs(others) do
-                if y <= minY + FT.py(16) then break end
+                -- No break: see #81. Breaking here zeroes the scroll range, which is
+                -- what hid rows 9..11 and the scrollbar with them. Off-screen rows cost
+                -- arithmetic and are dropped by the renderer's own cull.
                 local nm = tostring(r.name or "Unknown")
+                nm = nm:match("^[^,]+") or nm
                 if FT.utf8Len(nm) > 16 then nm = FT.utf8Sub(nm, 14) .. ">" end
                 -- The name on the left, the tag as its own mapped literal on the right
                 -- (where a live person's score sits), never composed into one string.
@@ -496,12 +516,13 @@ FarmTabletUI:registerDrawer(FT.APP.NPC_FAVOR, function(self)
         table.sort(sorted, function(a, b) return (a.relationship or 0) > (b.relationship or 0) end)
 
         for _, npc in ipairs(sorted) do
-            if y <= minY + FT.py(16) then break end
+            -- No break: see #81, same as the roster loops above.
             local rel      = math.floor(math.min(math.max(npc.relationship or 0, 0), 100))
             local relColor = rel >= 70 and FT.C.POSITIVE or rel >= 40 and FT.C.WARNING or FT.C.NEGATIVE
             local relLabel = rel >= 70 and FT.l10n("ft_auto_friend", "Friend")
                           or rel >= 40 and FT.l10n("ft_auto_neutral", "Neutral") or FT.l10n("ft_npc_rel_cold", "Cold")
             local nm       = tostring(npc.name or "Unknown")
+            nm = nm:match("^[^,]+") or nm
             if FT.utf8Len(nm) > 16 then nm = FT.utf8Sub(nm, 14) .. ">" end
             self.r:appText(x, y, FT.FONT.SMALL,
                 nm .. "  [" .. npcRoleWord(npc.role or "?") .. "]", RenderText.ALIGN_LEFT, FT.C.TEXT_NORMAL, true)
@@ -548,12 +569,12 @@ FarmTabletUI:registerDrawer(FT.APP.WORKER_COSTS, function(self)
           body  = FT.l10n("ft_wrk_help_month_body", "Total wages accumulated this month.\n" ..
                   "Resets after the monthly salary is paid."), literalBody = true },
         { title = "PRO-STAFF ROSTER",
-          body  = FT.l10n("ft_wrk_help_roster_body", "Your hired workers with their level\n" ..
+          body  = FT.l10nFormat("ft_wrk_help_roster_body", "Your hired workers with their level\n" ..
                   "(Novice / Experienced / Master), lifetime hours,\n" ..
                   "jobs completed, and current fatigue bar.\n" ..
                   "This view is read-only - hire, fire, and assign\n" ..
-                  "workers from the in-game roster panel (ALT+H)\n" ..
-                  "or the WorkerCosts console commands."), literalBody = true },
+                  "workers from the in-game roster panel (%s)\n" ..
+                  "or the WorkerCosts console commands.", _rosterChord()), literalBody = true },
     }) then return end
 
     local startY = self:drawAppHeader("Worker Costs", "Integration")
@@ -591,11 +612,23 @@ FarmTabletUI:registerDrawer(FT.APP.WORKER_COSTS, function(self)
     y = self:drawRow(y, "Active Workers", tostring(#activeWorkers),
         nil, #activeWorkers > 0 and FT.C.WARNING or FT.C.TEXT_DIM, nil, true)
 
-    -- Month-to-date costs
+    -- Month-to-date costs: the wages accrued for the farm of the player who holds the tablet.
+    -- Worker Costs keeps the book per farm and per worker:
+    -- monthlyCosts[farmId][workerKey] = { name = ..., amount = ... }. Another farm's rows
+    -- are not added, and a row without a positive amount adds nothing.
     local monthTotal = 0
-    if workerSys and workerSys.monthlyCosts then
-        for _, amt in pairs(workerSys.monthlyCosts) do
-            monthTotal = monthTotal + (amt or 0)
+    local data   = self.system and self.system.data
+    -- The strict read: nil when the player or the player's farm is not known yet, never farm 1.
+    local farmId = data and data:getPlayerFarmIdStrict()
+    if workerSys and type(workerSys.monthlyCosts) == "table" and farmId ~= nil then
+        local farmBook = workerSys.monthlyCosts[farmId]
+        if type(farmBook) == "table" then
+            for _, entry in pairs(farmBook) do
+                local amt = type(entry) == "table" and tonumber(entry.amount) or nil
+                if amt ~= nil and amt > 0 then
+                    monthTotal = monthTotal + amt
+                end
+            end
         end
     end
 
@@ -622,7 +655,9 @@ FarmTabletUI:registerDrawer(FT.APP.WORKER_COSTS, function(self)
             y = y - FT.py(16)
         elseif snap.count == 0 then
             self.r:appText(x, y - FT.py(8), FT.FONT.SMALL,
-                "No workers yet. Hire from the roster panel (ALT+H).",
+                FT.l10nFormat("ft_auto_no_workers_yet_hire_from_the_roster_panel_alt_h",
+                    "No workers yet. Hire from the roster panel (%s).",
+                    _rosterChord()),
                 RenderText.ALIGN_LEFT, FT.C.TEXT_DIM)
             y = y - FT.py(16)
         else

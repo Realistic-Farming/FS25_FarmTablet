@@ -1486,7 +1486,7 @@
         <text name="ft_auto_no_vehicle" text="No vehicle" />
         <text name="ft_auto_no_vehicles_owned" text="No vehicles owned." />
         <text name="ft_auto_no_vehicles_within_35_m" text="No vehicles within 35 m." />
-        <text name="ft_auto_no_workers_yet_hire_from_the_roster_panel_alt_h" text="No workers yet. Hire from the roster panel (ALT+H)." />
+        <text name="ft_auto_no_workers_yet_hire_from_the_roster_panel_alt_h" text="No workers yet. Hire from the roster panel (%s)." />
         <text name="ft_auto_no_workers_yet_open_the_hire_tab_to_recruit" text="No workers yet. Open the HIRE tab to recruit." />
         <text name="ft_auto_no_workshop_found_on_this_farm_repairs_disabled" text="No workshop found on this farm  (repairs disabled)" />
         <text name="ft_auto_none" text="none" />
@@ -2224,7 +2224,7 @@
         <text name="ft_auto_worker_wages_and_cost_breakdown" text="Worker wages and cost breakdown" />
         <text name="ft_auto_workers" text="Workers" />
         <text name="ft_auto_workers_and_month_to_date_costs" text="workers, and month-to-date costs.&#10;" />
-        <text name="ft_auto_workers_from_the_in_game_roster_panel_alt_h" text="workers from the in-game roster panel (ALT+H)&#10;" />
+        <text name="ft_auto_workers_from_the_in_game_roster_panel_alt_h" text="workers from the in-game roster panel (%s)&#10;" />
         <text name="ft_auto_working" text="Working" />
         <text name="ft_auto_working_2" text="working" />
         <text name="ft_auto_working_now" text="Working Now" />
@@ -2830,6 +2830,7 @@
         <text name="ft_dairy_breed_waiting_server_hint" text="The server has not sent this farm's breed records yet. Barn cards stay hidden until it does." />
         <text name="ft_dairy_breed_help_title" text="BREED RECORDS" />
         <text name="ft_dairy_breed_help_body" text="Herd now counts the milking animals in the barn.&#10;Milk in tank follows the stored milk by the breeds that&#10;produced it. A new herd beside old milk is normal. Unknown&#10;milk predates the record or arrived unproven. No breed is&#10;rated better here." />
+        <text name="ft_soil_ppm" text="%d ppm" />
         <text name="ft_soil_ppm_pair" text="%d / %d ppm" />
         <text name="ft_notes_help_todo_body" text="Keep track of farm tasks.&#10;&#10;Use &lt; / &gt; to select a task template and field,&#10;then + ADD to add it to the list.&#10;Todos are saved automatically per savegame." />
         <text name="ft_notes_help_actions_body" text="DONE - mark a task as completed (■)&#10;UNDO - mark it pending again (□)&#10;✕    - remove the task entirely&#10;CLEAR COMPLETED - remove all done tasks at once" />
@@ -2863,6 +2864,8 @@
         <text name="ft_organic_help_cert_body" text="Per-field state: Conventional, In transition, or&#10;Certified, plus the transition countdown. OPT IN /&#10;OPT OUT asks Soil Fertilizer (admin-gated there)." />
         <text name="ft_organic_practices" text="PRACTICES" />
         <text name="ft_organic_help_practices_body" text="Cover-crop and rotation tips framed for organic,&#10;from the same soil data as the Soil Fertilizer app." />
+        <text name="ft_organic_audit" text="AUDIT" />
+        <text name="ft_organic_help_audit_body" text="Farm-wide rollup: every owned field's organic&#10;state, days toward certification, and lifetime&#10;breach count. Read-only; adds no new tracking." />
         <text name="ft_organic_help_later_title" text="COMING LATER" />
         <text name="ft_organic_help_later_body" text="Compost, livestock feed, and market premium sections&#10;stay stubs until those sims expose read APIs." />
         <text name="ft_organic_subtitle" text="Management" />
@@ -2902,6 +2905,9 @@
         <text name="ft_organic_no_fields" text="No owned fields." />
         <text name="ft_organic_storage_fraction" text="Storage organic fraction" />
         <text name="ft_organic_sale_premium" text="Sale premium: pending MDM contract" />
+        <text name="ft_organic_audit_na" text="Organic audit not available on this Soil build." />
+        <text name="ft_organic_audit_rollup_fmt" text="%d of %d organic fields currently certified, %d lifetime breaches across the farm" />
+        <text name="ft_organic_audit_certified_detail" text="Fully certified" />
         <text name="ft_organic_market" text="MARKET" />
         <text name="ft_organic_market_na" text="not available - waiting on organic premium / MDM contract" />
         <text name="ft_soilnut_urgent" text="URGENT" />
@@ -2966,6 +2972,7 @@
         <text name="ft_soiltgt_local" text="Here, %s m cells: N %s, P %s, K %s" />
         <text name="ft_soiltgt_local_none" text="Here: no soil reading" />
         <text name="ft_soiltgt_r_unsupported_crop" text="AUTO paused: no growing crop" />
+        <text name="ft_soiltgt_r_bare_ground" text="AUTO paused: unplanted ground" />
         <text name="ft_soiltgt_r_unavailable" text="AUTO paused: target unavailable" />
         <text name="ft_soiltgt_r_mixed_crop" text="AUTO paused: crop boundary" />
         <text name="ft_soiltgt_r_mixed_field" text="AUTO paused: field boundary" />
@@ -3023,7 +3030,7 @@
         <text name="ft_wrk_help_wage_body" text="Sets the per-hour wage rate for hired workers.&#10;Low / Medium / High tiers are configured in&#10;the Worker Costs mod settings." />
         <text name="ft_wrk_help_mode_body" text="Controls how wages are calculated:&#10;Hourly = charged every in-game hour.&#10;Per Hectare = billed by area worked, settled at midnight." />
         <text name="ft_wrk_help_month_body" text="Total wages accumulated this month.&#10;Resets after the monthly salary is paid." />
-        <text name="ft_wrk_help_roster_body" text="Your hired workers with their level&#10;(Novice / Experienced / Master), lifetime hours,&#10;jobs completed, and current fatigue bar.&#10;This view is read-only - hire, fire, and assign&#10;workers from the in-game roster panel (ALT+H)&#10;or the WorkerCosts console commands." />
+        <text name="ft_wrk_help_roster_body" text="Your hired workers with their level&#10;(Novice / Experienced / Master), lifetime hours,&#10;jobs completed, and current fatigue bar.&#10;This view is read-only - hire, fire, and assign&#10;workers from the in-game roster panel (%s)&#10;or the WorkerCosts console commands." />
         <text name="ft_wrk_prostaff_fmt" text="PRO-STAFF  (%d)" />
         <text name="ft_wrk_roster_host" text="Roster is host-managed - syncs to clients soon." />
         <text name="ft_wrk_levels_fmt" text="%dN / %dE / %dM" />
@@ -3118,6 +3125,64 @@
         <text name="ft_irr_mode_usage" text="Usage" />
         <text name="ft_irr_private_unavailable" text="Unavailable: this farm's irrigation data cannot be read." />
         <text name="ft_irr_fitted_path" text="rain-key path, apart from scheduled service" />
+        <text name="ft_auto_market_movers" text="MARKET MOVERS"/>
+        <text name="ft_auto_stock_guard" text="Read-only Stock Guard client view (Esc remains command surface)."/>
+        <text name="ft_fc_basis_fallback" text="Fallback figure"/>
+        <text name="ft_fc_basis_half" text="Half the period gross"/>
+        <text name="ft_fc_cost_basis" text="Basis"/>
+        <text name="ft_fc_cost_basis_current" text="Current accrual"/>
+        <text name="ft_fc_cost_basis_history" text="History"/>
+        <text name="ft_fc_cost_basis_last" text="Last period operating"/>
+        <text name="ft_fc_cost_basis_payroll" text="Payroll"/>
+        <text name="ft_fc_cost_basis_tax" text="Tax"/>
+        <text name="ft_fc_cost_due_day" text="Due day"/>
+        <text name="ft_fc_cost_due_time" text="Due time"/>
+        <text name="ft_fc_cost_source" text="Source"/>
+        <text name="ft_fc_cost_source_operating" text="Operating"/>
+        <text name="ft_fc_expected_gross" text="Expected gross"/>
+        <text name="ft_fc_expected_net" text="Expected net"/>
+        <text name="ft_fc_history_basis" text="Not compared. Debt records do not match."/>
+        <text name="ft_fc_history_own_detail" text="No trusted history for this farm."/>
+        <text name="ft_fc_history_own_unavailable" text="History unavailable"/>
+        <text name="ft_fc_horizon_period" text="This period only"/>
+        <text name="ft_fc_leverage_cash" text="Owner cash is unavailable, so leverage can't be shown."/>
+        <text name="ft_fc_miss_unknown" text="Missing coverage"/>
+        <text name="ft_fc_no_farm" text="No farm selected"/>
+        <text name="ft_fc_outlook" text="One-period outlook"/>
+        <text name="ft_fc_outlook_minimum" text="Lowest cash %s"/>
+        <text name="ft_fc_outlook_minimum_label" text="Lowest cash"/>
+        <text name="ft_fc_outlook_no_shortage" text="No shortage predicted this period"/>
+        <text name="ft_fc_outlook_partial" text="Partial outlook"/>
+        <text name="ft_fc_outlook_shortfall" text="Shortage %s"/>
+        <text name="ft_fc_outlook_shortfall_label" text="Shortage"/>
+        <text name="ft_fc_outlook_sleep" text="Scheduled payments skipped while sleeping are not guaranteed receipts."/>
+        <text name="ft_fc_outlook_unavailable" text="Outlook unavailable"/>
+        <text name="ft_fc_working_cash" text="Working cash"/>
+        <text name="ft_settings_factory_open_key" text="Factory open key"/>
+        <text name="ft_soil_ph_advice_unavailable" text="pH advice unavailable"/>
+        <text name="ft_soil_ph_approx_value" text="%.1f / %.1f approximate"/>
+        <text name="ft_soil_ph_field_value" text="%.1f / %.1f field summary"/>
+        <text name="ft_soil_ph_gypsum_approx" text="Approximate, not an exact local sample. Apply GYPSUM to lower pH / improve structure."/>
+        <text name="ft_soil_ph_gypsum_field" text="Field summary, not every patch. Apply GYPSUM to lower pH / improve structure."/>
+        <text name="ft_soil_ph_gypsum_local" text="Local sample. Apply GYPSUM to lower pH / improve structure."/>
+        <text name="ft_soil_ph_lime_approx" text="Approximate, not an exact local sample. Apply LIME or LIQUID LIME to raise pH."/>
+        <text name="ft_soil_ph_lime_field" text="Field summary, not every patch. Apply LIME or LIQUID LIME to raise pH."/>
+        <text name="ft_soil_ph_lime_local" text="Local sample. Apply LIME or LIQUID LIME to raise pH."/>
+        <text name="ft_soil_ph_local_value" text="%.1f / %.1f local sample"/>
+        <text name="ft_soil_ph_stale" text="Stale"/>
+        <text name="ft_soil_ph_stale_last" text="Stale. Last known %.1f"/>
+        <text name="ft_soil_ph_unavailable" text="Unavailable"/>
+        <text name="ft_soil_ph_unavailable_last" text="Unavailable. Last known %.1f"/>
+        <text name="ft_store_help_domains_body" text="Every installed app is listed once, under the same domain\n"/>
+        <text name="ft_store_help_domains_title" text="DOMAINS"/>
+        <text name="ft_store_help_missing_body" text="A supported companion that is not loaded is listed once,\n"/>
+        <text name="ft_store_help_missing_title" text="NOT INSTALLED"/>
+        <text name="ft_store_help_open_body" text="Click OPEN to switch to that app.\n"/>
+        <text name="ft_store_help_open_title" text="OPEN"/>
+        <text name="ft_store_help_version_body" text="The version sits on the right\n"/>
+        <text name="ft_store_help_version_title" text="VERSION"/>
+        <text name="ft_store_not_installed" text="Not installed"/>
+        <text name="ft_store_unnamed" text="App"/>
     </texts>
 
 </l10n>

@@ -381,7 +381,10 @@ function FarmTabletUI:_keybindLabel()
             return label
         end
     end
-    return (InputHandler ~= nil and InputHandler.DEFAULT_KEY_LABEL) or "Right Ctrl + T"
+    if LiveKeyLabel ~= nil and type(LiveKeyLabel.get) == "function" and InputHandler ~= nil then
+        return LiveKeyLabel.get(InputHandler.ACTION_NAME)
+    end
+    return (LiveKeyLabel and LiveKeyLabel.unavailableText and LiveKeyLabel.unavailableText()) or "unavailable"
 end
 
 function FarmTabletUI:_notifyBattery(titleKey, titleFallback, msgKey, msgFallback, withProgress, ...)
@@ -1330,7 +1333,9 @@ function FarmTabletUI:_drawAppView()
 end
 
 function FarmTabletUI:_drawContent()
-    if FT and FT.LAYOUT then FT.LAYOUT.bodyClipTop = nil end
+    if FT and FT.LAYOUT then FT.LAYOUT.bodyClipTop = nil; FT.LAYOUT.bodyStartY = nil end
+    -- [#212] Any full draw shows the current scroll position, so a pending wheel redraw is met.
+    self._contentScrollDirty = false
     self.r:clearAppLayer()
     self._contentBtns = {}
     local appId = self.system.currentApp
@@ -1579,7 +1584,11 @@ function FarmTabletUI:draw()
 
     -- 3. Screen content (app content, labels, text)
     local clipY, clipH = nil, nil
-    if self.uiState == "app" then clipY = L.contentY; clipH = L.contentH end
+    if self.uiState == "app" then
+        local _, floor = self:contentInner()
+        clipY = floor
+        clipH = L.contentH - (floor - L.contentY)
+    end
     self.r:flushContent(clipY, clipH)
 
     -- 4. App icons
@@ -2208,8 +2217,9 @@ function FarmTabletUI:forceCompleteRepair()
     end
 
     -- Client on a dedicated server: the fee can only be charged by the server.
-    -- Send the request; the server deducts and the broadcast confirm completes
-    -- the local repair (see FarmTabletForceRepairEvent).
+    -- Send the request; the server charges this player's own farm (the farm in the
+    -- message is ignored) and sends the confirm back to this client only, which
+    -- completes the local repair (see FarmTabletForceRepairEvent).
     if g_client ~= nil and g_client.getServerConnection ~= nil then
         local conn = g_client:getServerConnection()
         if conn ~= nil and conn.sendEvent ~= nil then
@@ -2798,6 +2808,7 @@ function FarmTabletUI:update(dt)
     if self.uiState == "app" then
         self:_pollContentScroll()
         self:_updateContentScrollSmooth(dt)
+        self:_flushContentScroll()
         if self.system.currentApp == FT.APP.EXCAVATOR and self.updateExcavatorApp then
             self:updateExcavatorApp(dt)
         end
@@ -2868,9 +2879,21 @@ end
 
 function FarmTabletUI:_redrawScrolledContent()
     if not self.r then return end
-    self.r:clearAppLayer()
-    self._contentBtns = {}
+    -- [#212] _drawContent clears the app layer and the content buttons itself; clearing them
+    -- here as well rebuilt the page's layer twice per redraw.
     self:_drawContent()
+end
+
+--- [#212] Redraw the content after the wheel moved it: once per frame however many notches
+--- arrived since the last one, and before a click, so the buttons sit where the content now is.
+--- Each notch used to clear and rebuild the whole page at once, so fast scrolling rebuilt it
+--- many times in one frame (MarkusVII's report).
+function FarmTabletUI:_flushContentScroll()
+    if not self._contentScrollDirty then return false end
+    self._contentScrollDirty = false
+    if not self.isOpen or self.uiState ~= "app" then return false end
+    self:_redrawScrolledContent()
+    return true
 end
 
 function FarmTabletUI:_applyContentScroll(dir, fast)
@@ -2880,7 +2903,8 @@ function FarmTabletUI:_applyContentScroll(dir, fast)
     -- The previous eased/animated scroll rebuilt the app layer over several
     -- frames. On larger app lists this felt jerky and sometimes continued
     -- farther than expected. Keep it simple and LS-like: one wheel notch moves
-    -- a calm, fixed distance and redraws exactly once.
+    -- a calm, fixed distance. [#212] The redraw waits for the frame
+    -- (_flushContentScroll), so a burst of notches redraws once.
     local step = self._contentScrollStep or FT.py(46)
     if fast then step = step * 1.25 end
 
@@ -2892,7 +2916,7 @@ function FarmTabletUI:_applyContentScroll(dir, fast)
     self._contentScrollY = newY
     self._contentScrollTarget = newY
     self._contentScrollMoving = false
-    self:_redrawScrolledContent()
+    self._contentScrollDirty = true
     return true
 end
 
@@ -3045,6 +3069,9 @@ function FarmTabletUI:_onMouse(px, py, isDown, isUp, btn)
     -- ── App view ──
     if self.uiState == "app" then
         if isDown and btn == 1 then
+            -- [#212] A wheel scroll not yet drawn is drawn first, so the click
+            -- hits the buttons where the content now is.
+            self:_flushContentScroll()
             -- Inert first: a dimmed Home/Back swallows the click and does
             -- nothing at all (PB-02, no collapse strip, no snap-back).
             if hitInert(self._homeBtn, px, py) or hitInert(self._backBtn, px, py) then
@@ -3083,29 +3110,32 @@ function FarmTabletUI:getContentScrollY()
 end
 
 function FarmTabletUI:drawInfoIcon(stateKey, accentColor)
-    local x, contentY, w, _ = self:contentInner()
+    local x, _, w, _ = self:contentInner()
+    -- [eyes-on 2] The raw content box, NOT contentInner's floor: that floor was raised by
+    -- this icon's own reserve, so reading it here would walk the icon up with the content.
+    local contentY = FT.LAYOUT.contentY + FT.py(12)
     local ac = accentColor or FT.C.BRAND
 
     local iSz = FT.px(18)
     local iX  = x + w - iSz
     local iY  = contentY
 
-    self.r:appRect(iX, iY, iSz, iSz, {ac[1], ac[2], ac[3], 0.18})
+    self.r:appHeaderRect(iX, iY, iSz, iSz, {ac[1], ac[2], ac[3], 0.18})
 
     local bdr = FT.px(1.2)
     local bc  = {ac[1], ac[2], ac[3], 0.65}
-    self.r:appRect(iX,             iY,              iSz, bdr, bc)
-    self.r:appRect(iX,             iY + iSz - bdr,  iSz, bdr, bc)
-    self.r:appRect(iX,             iY,              bdr, iSz, bc)
-    self.r:appRect(iX + iSz - bdr, iY,              bdr, iSz, bc)
+    self.r:appHeaderRect(iX,             iY,              iSz, bdr, bc)
+    self.r:appHeaderRect(iX,             iY + iSz - bdr,  iSz, bdr, bc)
+    self.r:appHeaderRect(iX,             iY,              bdr, iSz, bc)
+    self.r:appHeaderRect(iX + iSz - bdr, iY,              bdr, iSz, bc)
 
     local dotW = FT.px(3)
     local dotH = FT.py(3)
-    self.r:appRect(iX + (iSz - dotW) * 0.5, iY + iSz - FT.py(5) - dotH, dotW, dotH, {ac[1], ac[2], ac[3], 1.00})
+    self.r:appHeaderRect(iX + (iSz - dotW) * 0.5, iY + iSz - FT.py(5) - dotH, dotW, dotH, {ac[1], ac[2], ac[3], 1.00})
 
     local stW = FT.px(2.5)
     local stH = FT.py(5.5)
-    self.r:appRect(iX + (iSz - stW) * 0.5, iY + FT.py(3.5), stW, stH, {ac[1], ac[2], ac[3], 1.00})
+    self.r:appHeaderRect(iX + (iSz - stW) * 0.5, iY + FT.py(3.5), stW, stH, {ac[1], ac[2], ac[3], 1.00})
 
     local sk    = stateKey
     local appId = self.system.currentApp
@@ -3131,27 +3161,33 @@ function FarmTabletUI:drawHelpPage(stateKey, appId, headerTitle, accentColor, en
     local x, contentY, w, _ = self:contentInner()
     local y = startY
 
-    -- Back used to sit at startY + 2, which is inside the first section band, and ALSO under the body
-    -- clip: drawAppHeader sets FT.LAYOUT.bodyClipTop to startY + py(6) (:3256 against the value it
-    -- returns at :3257), and flushContent culls the app layer above that (Renderer.lua:313-316). On
-    -- development only the 4px between py(2) and py(6) survived and the label was culled outright,
-    -- while hitTest kept answering, which is an invisible click target.
+    -- Back used to sit at startY + 2, which is inside the first section band and ALSO under the
+    -- body clip, so on development the label was culled outright while hitTest kept answering:
+    -- an invisible click target. #215 moved it into the header row and onto the header layer,
+    -- which flushContent renders with no cull at all. This keeps that fix and only changes how
+    -- the position is derived.
     --
-    -- So it moves into the header row AND onto the header layer, which flushContent renders with no
-    -- cull at all. drawAppHeader puts its divider 12px BELOW the value it returns (divY - FT.py(12)
-    -- at :3257; the 18px at :3247 is the divider's distance below the TITLE, not above the return).
-    -- The band between the divider and the title row is 18px and this button is 16px, so it fits by
-    -- construction, and the subtitle is drawn on the title line above it (:3243), not beside it.
-    -- Deviation worth naming: the design asked for it left of the "Help" subtitle on the same
-    -- line. That needs the rendered width of the subtitle, and this renderer exposes no text
-    -- measurement, so guessing a clearance would risk overlapping that word at some resolutions.
-    -- Sitting just above the divider is in the same header block, is clear of the subtitle by
-    -- construction rather than by arithmetic, and meets the requirement that the band must not
-    -- cover it.
+    -- #215 wrote the offset as startY + py(13), which is one pixel above the divider ONLY while
+    -- drawAppHeader returns divY - py(12). This tree returns divY - py(22) (see the comment at
+    -- that return: at py(12) the first section band's top landed on the underline and was clipped
+    -- by it), and against that header the same literal resolves to divY - py(9) -- below
+    -- bodyClipTop at divY - py(6), which reintroduces exactly the bug #215 removed.
+    --
+    -- So it anchors to FT.LAYOUT.headerDivY, which drawAppHeader sets to divY itself. The button
+    -- sits one pixel above the divider by construction and survives any later change to the body
+    -- offset. The fallback keeps the historic literal for any caller that draws Help before
+    -- drawAppHeader has run.
+    --
+    -- Deviation worth naming, unchanged from #215: the design asked for it left of the "Help"
+    -- subtitle on the same line. That needs the rendered width of the subtitle, and this renderer
+    -- exposes no text measurement, so guessing a clearance would risk overlapping that word at
+    -- some resolutions. Sitting just above the divider is in the same header block and is clear of
+    -- the subtitle by construction rather than by arithmetic.
     local bw = FT.px(52)
     local bh = FT.py(16)
     local backBtn = self.r:headerButton(
-        x + w - bw, startY + FT.py(13), bw, bh, ftUiText("ft_help_back", "< BACK"), FT.C.BTN_NEUTRAL,
+        x + w - bw, (FT.LAYOUT.headerDivY or (startY + FT.py(12))) + FT.py(1), bw, bh,
+        ftUiText("ft_help_back", "< BACK"), FT.C.BTN_NEUTRAL,
         { onClick = function()
             self[stateKey] = false
             self:switchApp(appId)
@@ -3181,8 +3217,15 @@ function FarmTabletUI:drawHelpPage(stateKey, appId, headerTitle, accentColor, en
 end
 
 function FarmTabletUI:setContentHeight(totalH)
-    local _, _, _, ch = self:contentInner()
-    self._contentScrollMax  = math.max(0, totalH - ch)
+    local _, floor, _, ch = self:contentInner()
+    -- [#239] totalH is measured from where the body starts, below the app header, so the
+    -- visible part of the body is the depth from that start to the floor, not the whole inner
+    -- box. Taking the whole box left the last lines below the floor at the end of the wheel.
+    -- A page that draws no app header has no start of its own: it keeps the whole box.
+    local visible = ch
+    local startY = FT.LAYOUT.bodyStartY
+    if startY ~= nil then visible = math.max(0, startY - floor) end
+    self._contentScrollMax  = math.max(0, totalH - visible)
     self._contentScrollStep = FT.py(46)
     self._contentScrollY = math.min(self._contentScrollY or 0, self._contentScrollMax)
     self._contentScrollTarget = math.min(self._contentScrollTarget or self._contentScrollY or 0, self._contentScrollMax)
@@ -3193,7 +3236,9 @@ function FarmTabletUI:drawScrollBar()
     if scrollMax <= 0 then return end
 
     local cx, cy, cw, ch = self:contentInner()
-    local barX     = cx + cw + FT.px(4)
+    -- [eyes-on 4] px(8), not px(4): cards are drawn cw + px(8) wide from x - px(4), so
+    -- at px(4) the bar started exactly on a card's right edge. Rows were always clear.
+    local barX     = cx + cw + FT.px(8)
     local barY     = cy
     local barH     = ch
     local barW     = FT.px(4)
@@ -3218,16 +3263,19 @@ end
 function FarmTabletUI:contentInner()
     local px = FT.px(16)
     local py = FT.py(12)
+    -- [eyes-on 2] Reserve the bottom-right info icon's strip so scrolled content cannot
+    -- run under it. FarmTabletUI:drawInfoIcon anchors itself below this floor.
+    local reserve = FT.py(FT.SP.ROW)
     return FT.LAYOUT.contentX + px,
-           FT.LAYOUT.contentY + py,
+           FT.LAYOUT.contentY + py + reserve,
            FT.LAYOUT.contentW - px*2,
-           FT.LAYOUT.contentH - py*2
+           FT.LAYOUT.contentH - py*2 - reserve
 end
 
 -- literalTitle / literalSubtitle (MAINTENANCE row 154): true when that text is already localized.
 function FarmTabletUI:drawAppHeader(title, subtitle, literalTitle, literalSubtitle)
     local x, y, w, h = self:contentInner()
-    local topY = y + h - FT.py(2)
+    local topY = y + h + FT.py(9) - FT.FONT.TITLE * ((FT.LAYOUT and FT.LAYOUT.fontScale) or 1)
     local accent = FT.appColor(self.system.currentApp)
 
     if self._signalOutageActive == true then
@@ -3258,7 +3306,17 @@ function FarmTabletUI:drawAppHeader(title, subtitle, literalTitle, literalSubtit
     end
 
     FT.LAYOUT.bodyClipTop = divY - FT.py(6)
-    return divY - FT.py(12)
+    FT.LAYOUT.headerDivY = divY
+    -- [eyes-on 1] The caller draws its first section header AT this y, and
+    -- FT_Renderer:sectionHeader puts that band's TOP edge at y + FT.py(13) (boxY = y -
+    -- py(3), boxH = py(16)). At py(12) the band top landed at divY + py(1): one pixel
+    -- above the divider, and 7px of it above bodyClipTop, so the first header was both
+    -- touching the underline and clipped by it. py(22) puts the band top at divY - py(9),
+    -- 3px clear of bodyClipTop, and leaves the same visual gap for apps that open with a
+    -- plain row instead of a header.
+    -- [#239] Where the scrolling body starts. setContentHeight measures the visible body from here.
+    FT.LAYOUT.bodyStartY = divY - FT.py(22)
+    return FT.LAYOUT.bodyStartY
 end
 
 -- literalLabel / literalValue, literalText, literalA / literalB (MAINTENANCE row 154): true when that

@@ -38,9 +38,11 @@ import { execFileSync } from "node:child_process";
 import { makeTablet, workingTree, localeTexts, ROOT } from "./tablet-harness.mjs";
 
 const APP = "soil_fertilizer";
-// The host's English (SoilFertilizer translations/translation_en.xml at ebe20f77), for the rows that name it.
+// The host's English (SoilFertilizer translations/translation_en.xml at ebe20f77; BARE_GROUND from
+// SoilFertilizer #1184), for the rows that name it.
 const HOST = {
   UNSUPPORTED_CROP: "AUTO paused: no growing crop", UNKNOWN_GROUND: "AUTO paused: target unavailable",
+  BARE_GROUND: "AUTO paused: unplanted ground",
   OUTSIDE_MAP: "AUTO paused: target unavailable", MIXED_CROP: "AUTO paused: crop boundary",
   MIXED_FIELD: "AUTO paused: field boundary", FARM_ACCESS: "AUTO paused: no access to this land",
   UNKNOWN_PRODUCT: "AUTO paused: invalid product", SOWABILITY_UNKNOWN: "AUTO paused: sowing without target fertilizer",
@@ -58,9 +60,10 @@ FIX = { calls = {}, locked = false, older = false, noPassRead = false, noPauseRe
         info = {}, px = 1, pz = 1, merge = true }
 local OUTCOME = { REACHED = true, SHORT_BINDING = true, SHORT_HARDWARE = true, SHORT_SUPPLY = true,
                   SHORT_QUANTIZED = true, APPLICATION_FAILED = true }
--- TargetNutrientCore.REASON_DISPLAY_ORDER and primaryReason (SoilFertilizer ebe20f77)
+-- TargetNutrientCore.REASON_DISPLAY_ORDER and primaryReason (SoilFertilizer ebe20f77, BARE_GROUND from
+-- SoilFertilizer #1184)
 local DISPLAY = { "FARM_ACCESS", "UNKNOWN_PRODUCT", "OUTSIDE_MAP", "UNKNOWN_GROUND", "MIXED_FIELD", "MIXED_CROP",
-  "UNSUPPORTED_CROP", "CULTIVATION_NO_TARGET", "SOURCE_CONTRACT_UNAVAILABLE", "DOUBLED_AMOUNT_ACTIVE",
+  "BARE_GROUND", "UNSUPPORTED_CROP", "CULTIVATION_NO_TARGET", "SOURCE_CONTRACT_UNAVAILABLE", "DOUBLED_AMOUNT_ACTIVE",
   "NOZZLE_PARTIAL", "CELL_OVERLAP", "SOWABILITY_UNKNOWN", "FOOTPRINT_PRIMING" }
 local function primaryReason(r)
   if type(r) ~= "table" or OUTCOME[r.doseState] then return nil end
@@ -320,7 +323,7 @@ if (process.env.BASE_REF) {
   }
   eq("R1 NAMED: each pause reason draws the host's own words", got, want);
   const distinct = new Set(Object.values(got));
-  ok("R2 thirteen distinct lines for fourteen reasons (unread ground and the map edge share the host's line)", distinct.size === 13, distinct.size);
+  ok("R2 fourteen distinct lines for fifteen reasons (unread ground and the map edge share the host's line)", distinct.size === 14, distinct.size);
   const inactive = block(card(draw(`FIX.results[FIX.v.a] = FIX.result("INACTIVE", 7, nil, { "UNSUPPORTED_CROP" }, false)`), 7));
   ok("R3 NAMED: a parked machine's last result is not drawn (only a current one)", inactive !== null && !inactive.some((x) => x.startsWith("AUTO paused")), JSON.stringify(inactive));
   const other = block(card(draw(`FIX.results[FIX.v.c] = FIX.result("INACTIVE", 7, nil, { "UNSUPPORTED_CROP" }, true)`), 7));
@@ -333,6 +336,10 @@ if (process.env.BASE_REF) {
   lua(`g_currentMission.vehicleSystem.vehicles = { FIX.v.a, FIX.v.b, FIX.v.c }`);
   eq("R5 NAMED: two machines on one field: the reason earlier in Soil's display order, whatever the list order",
      [(ab || []).slice(-1)[0], (ba || []).slice(-1)[0]], [HOST.MIXED_CROP, HOST.MIXED_CROP]);
+  const bareStubble = block(card(draw(`FIX.results[FIX.v.a] = FIX.result("INACTIVE", 7, nil, { "UNSUPPORTED_CROP" }, true)
+    FIX.results[FIX.v.b] = FIX.result("INACTIVE", 7, nil, { "BARE_GROUND" }, true)`), 7));
+  eq("R6 NAMED: one machine on stubble, one on unsown ground: the card names the unplanted ground (Soil #1184's order)",
+     (bareStubble || []).slice(-1)[0], HOST.BARE_GROUND);
   const access = draw(`FIX.results[FIX.v.a] = FIX.result("INACTIVE", 9, "barley", { "FARM_ACCESS", "UNSUPPORTED_CROP" }, true)`);
   ok("R6 a pause naming a field this farm does not own reaches no card", block(card(access, 7)) !== null && !access.texts.some((x) => x.startsWith("AUTO paused")));
   const outcome = block(card(draw(`FIX.results[FIX.v.a] = FIX.result("REACHED", 7, "wheat", {}, true, { plannedLitres = 1, physicalLitres = 1 })`), 7));
